@@ -942,9 +942,11 @@ function spawnCar(){
   const sp=spec();carObj=buildCar(sp,S.color[sp.id]||COLORS[0],{sign:true,shadow:true,unique:true});scene.add(carObj);linearizeObj(carObj);
   carObj.userData.sign.visible=S.taxi;
   headlight.position.set(0,sp.f.nose,sp.len/2);carObj.add(headlight);carObj.add(headlight.target);
+  cockpit=buildCockpit(sp);carObj.add(cockpit);setCockpitVisible(camMode===2);
   $('carName').textContent=sp.name;
 }
 const headlight=new THREE.SpotLight(0xfff1cc,0,90,0.55,0.5,1.2);headlight.target.position.set(0,0,30);
+/*@include cockpit.js*/
 
 function placeOnRoad(x,z){
   let nr=nearestRoad(x,z,200);
@@ -964,7 +966,7 @@ addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   keys[e.code]=true;if(e.repeat||!started)return;
   switch(e.code){
-    case 'KeyC':camMode=(camMode+1)%3;break;
+    case 'KeyC':cycleCam();break;
     case 'KeyM':toggleMap();break;
     case 'KeyG':toggleGarage();break;
     case 'KeyF':toggleFines();break;
@@ -1589,7 +1591,7 @@ updFineBadge();
 
 // toolbar
 $('bTaxi').onclick=toggleTaxi;$('bMap').onclick=toggleMap;$('bGarage').onclick=toggleGarage;
-$('bCam').onclick=()=>{camMode=(camMode+1)%3};$('bNight').onclick=()=>setNight(!night);
+$('bCam').onclick=()=>cycleCam();$('bNight').onclick=()=>setNight(!night);
 $('bReset').onclick=()=>{placeOnRoad(P.x,P.z);toast('Вы снова на дороге')};
 $('bSound').onclick=()=>{S.muted=!S.muted;save();$('bSound').classList.toggle('on',!S.muted);initAudio();setMute(S.muted);if(!S.muted)sfx('click')};
 $('oYes').onclick=acceptOffer;$('oNo').onclick=declineOffer;
@@ -1604,8 +1606,11 @@ let camMode=0;const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function updateCamera(dt,snap){
   const fx=Math.sin(P.h),fz=Math.cos(P.h),sp=spec();
   let tp,tl;
-  if(camMode===2){tp=new THREE.Vector3(P.x+fx*0.25,sp.f.roof-0.22,P.z+fz*0.25);tl=new THREE.Vector3(P.x+fx*20,1.2,P.z+fz*20);camPos.copy(tp);camLook.copy(tl)}
-  else{
+  const nearW=camMode===2?0.03:0.3;if(camera.near!==nearW){camera.near=nearW;camera.updateProjectionMatrix()}
+  if(camMode===2&&cockpit){cockpitCamera(dt,Math.hypot(P.vx,P.vz)*3.6);camPos.copy(camera.position);
+    if(Math.abs(camera.fov-76)>0.2){camera.fov+=(76-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}return}
+  camera.up.set(0,1,0);
+  {
     const back=camMode===0?7.5:13,up=camMode===0?3.0:6.5;
     const vd=Math.hypot(P.vx,P.vz)>2&&P.fwd<-1?-1:1;
     tp=new THREE.Vector3(P.x-fx*back*vd,up,P.z-fz*back*vd);tl=new THREE.Vector3(P.x+fx*3*vd,1.1,P.z+fz*3*vd);
@@ -1667,6 +1672,7 @@ function frame(now){
   $('nitro').firstChild.style.width=(P.nitro*100)+'%';
   slowT-=dt;if(slowT<=0){slowT=0.2;hudSlow(kmh)}
   if(started)drawMini();
+  stepCockpit(dt,kmh);renderMirror();
   renderer.render(scene,camera);
 }
 
