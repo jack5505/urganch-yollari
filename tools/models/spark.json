@@ -1,0 +1,1 @@
+{"wheelMats": ["Chevrolet_Beat_2010_rim", "Chevrolet_Beat_2010_tire", "Chevrolet_Beat_2010_brakedisk"], "seatMats": ["Chevrolet_Beat_2010_interior"], "dropMats": [], "dropNodes": "^(bolt|brakedisk)", "nodeMats": {"^head_light": "HEAD_LENS"}, "wheelRatio": 0.05, "wheelErr": 0.15}
