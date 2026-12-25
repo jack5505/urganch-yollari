@@ -127,10 +127,7 @@ function nodeOf(x,z){const k=x+','+z;let i=nodeMap.get(k);if(i===undefined){i=NX
 
 // ---------------- textures ----------------
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
-const winTex=canvasTex(256,256,(x)=>{x.fillStyle='#fff';x.fillRect(0,0,256,256);
-  for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle='#d9d4c8';x.fillRect(i*64+13,j*64+11,38,40);x.fillStyle='#4f6370';x.fillRect(i*64+16,j*64+14,32,34);x.fillStyle='#7d93a0';x.fillRect(i*64+16,j*64+14,32,6)}});
-const glowTex=canvasTex(256,256,(x)=>{x.fillStyle='#000';x.fillRect(0,0,256,256);
-  for(let i=0;i<4;i++)for(let j=0;j<4;j++){if(rnd()<0.5){const w=['#ffd27a','#ffe3a8','#fff2d0','#ffc061'][Math.floor(rnd()*4)];x.fillStyle=w;x.fillRect(i*64+16,j*64+14,32,34)}}});
+/*@include buildings.js*/
 const groundTex=canvasTex(256,256,(x)=>{x.fillStyle='#a49a76';x.fillRect(0,0,256,256);
   for(let i=0;i<60;i++){x.fillStyle=rnd()<0.6?'rgba(110,130,70,.25)':'rgba(190,175,140,.25)';x.beginPath();x.ellipse(rnd()*256,rnd()*256,8+rnd()*40,6+rnd()*30,rnd()*3,0,7);x.fill()}
   for(let i=0;i<3000;i++){const v=rnd();x.fillStyle=v<0.5?'rgba(90,80,55,.2)':v<0.8?'rgba(220,210,180,.2)':'rgba(95,120,60,.3)';x.fillRect(rnd()*256,rnd()*256,1+rnd()*2,1+rnd()*2)}});
@@ -203,7 +200,7 @@ function radarWarn(dt,kmh){
 }
 
 // ---------------- world build ----------------
-const bldMat=new THREE.MeshLambertMaterial({map:winTex,vertexColors:true,emissive:0x000000,emissiveMap:glowTex});
+const bldMat=atlasMaterial();
 let radars=[],POI=[],majorNodes=[],lampHeadM=null,lampPool=null;
 function buildWorld(){
   // ground
@@ -257,38 +254,8 @@ function buildWorld(){
   const rm=toMesh(rg,new THREE.MeshLambertMaterial({vertexColors:true,map:asph}));rm.receiveShadow=true;scene.add(rm);
   scene.add(toMesh(lg,new THREE.MeshLambertMaterial({vertexColors:true})));
 
-  // buildings in chunks
-  const WALL=['#e3cfa8','#efe6d2','#d4ab7e','#f4f1e8','#c9b8a0','#b98a62','#e8d9bd','#dcc9a6'].map(hex);
-  const ROOF=['#8f8a80','#a39c8e','#7c7a75','#9b8f7b'].map(hex);
-  const TILE=hex('#2a9aa0');
-  const CH=400,chunks=new Map();
-  for(const b of D.blds){
-    const h=b[0],n=(b.length-1)/2;if(n<3)continue;
-    let cx=0,cz=0,A=0;
-    for(let i=0;i<n;i++){const x=b[1+i*2],z=b[2+i*2],x2=b[1+((i+1)%n)*2],z2=b[2+((i+1)%n)*2];cx+=x;cz+=z;A+=x*z2-x2*z}
-    cx/=n;cz/=n;
-    const key=Math.floor(cx/CH)+'_'+Math.floor(cz/CH);let g=chunks.get(key);if(!g)chunks.set(key,g=GB());
-    const k=Math.random();
-    const base=WALL[Math.floor(k*WALL.length)],sh=0.9+rnd()*0.12;
-    const wc=[base[0]*sh,base[1]*sh,base[2]*sh];
-    const rc=(h>=12&&rnd()<0.12)?TILE:ROOF[Math.floor(rnd()*ROOF.length)];
-    const flip=A>0;let per=0;
-    for(let i=0;i<n;i++){
-      const ax=b[1+i*2],az=b[2+i*2],bx=b[1+((i+1)%n)*2],bz=b[2+((i+1)%n)*2];
-      const dx=bx-ax,dz=bz-az,L=Math.hypot(dx,dz);if(L<0.05)continue;
-      const id=bseg.length;bseg.push([ax,az,bx,bz]);addToGrid(bgrid,BC,ax,az,bx,bz,id);
-      const u0=per/14,u1=(per+L)/14,v1=h/12.8;per+=L;
-      if(!flip){const nx=-dz/L,nz=dx/L;
-        V(g,ax,0,az,nx,0,nz,wc,u0,0);V(g,bx,0,bz,nx,0,nz,wc,u1,0);V(g,bx,h,bz,nx,0,nz,wc,u1,v1);
-        V(g,ax,0,az,nx,0,nz,wc,u0,0);V(g,bx,h,bz,nx,0,nz,wc,u1,v1);V(g,ax,h,az,nx,0,nz,wc,u0,v1);
-      }else{const nx=dz/L,nz=-dx/L;
-        V(g,ax,0,az,nx,0,nz,wc,u0,0);V(g,bx,h,bz,nx,0,nz,wc,u1,v1);V(g,bx,0,bz,nx,0,nz,wc,u1,0);
-        V(g,ax,0,az,nx,0,nz,wc,u0,0);V(g,ax,h,az,nx,0,nz,wc,u0,v1);V(g,bx,h,bz,nx,0,nz,wc,u1,v1);
-      }
-    }
-    polyFill(g,b.slice(1),h,rc);
-  }
-  for(const g of chunks.values()){const m=toMesh(g,bldMat);m.castShadow=true;m.receiveShadow=true;scene.add(m)}
+  // buildings: typed architecture (see buildings.js)
+  buildBuildings();
 
   // major nodes (for traffic)
   for(let i=0;i<NX.length;i++)if(ADJ[i].some(e=>e[1]<=2))majorNodes.push(i);
@@ -1364,7 +1331,7 @@ let night=false;
 function setNight(v){
   night=v;
   if(v){hemi.color.set(0x6f86b8);hemi.groundColor.set(0x2a2a38);hemi.intensity=0.35;sun.color.set(0x9fb0e0);sun.intensity=0.18;
-    scene.fog.color.set(0x111d33);paintSky(0x050b1c,0x1b2a48);bldMat.emissive.set(0xffffff);headlight.intensity=2.2;if(lampHeadM)lampHeadM.color.set(0xffe2a8);if(lampPool)lampPool.visible=true;}
+    scene.fog.color.set(0x111d33);paintSky(0x050b1c,0x1b2a48);bldMat.emissive.set(0xc8c8c8);headlight.intensity=2.2;if(lampHeadM)lampHeadM.color.set(0xffe2a8);if(lampPool)lampPool.visible=true;}
   else{hemi.color.set(0xd6ebff);hemi.groundColor.set(0xb39a6c);hemi.intensity=0.6;sun.color.set(0xfff0d4);sun.intensity=1.5;
     scene.fog.color.set(0xe8dcc2);paintSky(0x4b93d6,0xeadfc6);bldMat.emissive.set(0x000000);headlight.intensity=0;if(lampHeadM)lampHeadM.color.set(0xd9dde0);if(lampPool)lampPool.visible=false;}
   for(const c of[hemi.color,hemi.groundColor,sun.color,scene.fog.color])c.convertSRGBToLinear();
