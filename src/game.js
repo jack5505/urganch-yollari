@@ -1563,7 +1563,7 @@ const big=$('bigmap'),bctx=big.getContext('2d');
 const MV={x:0,z:0,s:0.1,init:false,hover:null,tipX:0,tipY:0};let bigQueued=false,mapOpen=false,mapT=0;
 const ML={sig:true,radar:true,poi:true,cars:true,jam:true,police:true};
 const SCOL={g:'#2ee87a',y:'#ffc42e',r:'#ff4a3a'},SNAME={g:'зелёный',y:'жёлтый',r:'красный'};
-function fitCity(){const W=innerWidth,H=innerHeight;MV.x=(minX+maxX)/2;MV.z=(minZ+maxZ)/2;MV.s=Math.min(W/(maxX-minX),(H-90)/(maxZ-minZ))*0.96;MV.init=true}
+function fitCity(){const W=innerWidth,H=innerHeight;MV.x=(minX+maxX)/2;MV.z=(minZ+maxZ)/2;MV.s=Math.min(W/(maxX-minX),(H-90)/(maxZ-minZ))*0.96;if(H>W)MV.s=Math.max(MV.s,(H*0.5)/(maxZ-minZ));MV.init=true}
 function minS(){return Math.min(innerWidth/(maxX-minX),innerHeight/(maxZ-minZ))*0.5}
 function reqBig(){if(bigQueued)return;bigQueued=true;requestAnimationFrame(()=>{bigQueued=false;drawBig()})}
 function sigRemain(s,grp){return Math.max(1,Math.ceil(sigPhase(s,grp)[1]))}
