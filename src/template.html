@@ -30,7 +30,7 @@ button:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 
 /* top-right: toolbar */
 #tools{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));
-  display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 250px)}
 #tools button{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;gap:6px;align-items:center}
 #tools button kbd{font-family:var(--fb);font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
@@ -121,6 +121,45 @@ button:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 .gfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .gfoot button{border:1px solid var(--line);background:transparent;border-radius:9px;padding:9px 16px;font-weight:700}
 
+@media (max-width:1500px){#tools button kbd{display:none}#tools button{padding:8px 10px}}
+@media (max-width:1100px){#tools button{padding:7px 8px;font-size:12px}}
+#lvl{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:11px}
+#lvl b{color:var(--sand);font-weight:800;white-space:nowrap}
+#lvl i{flex:1;min-width:60px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#lvl em{display:block;height:100%;width:0;background:var(--sand);transition:width .4s}
+.jtag{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.02em;text-transform:none;padding:2px 7px;border-radius:6px;background:rgba(236,209,155,.16);color:var(--sand);margin-left:6px;white-space:nowrap}
+#mission .jtag{margin:0 2px 0 0}
+#mission .warn{color:var(--sand)}#mission .late{color:#ff8a7a}
+#oNote{font-size:12px;line-height:1.4;color:var(--muted)}
+#offer.jt-urgent{border-color:#e0a24a}#offer.jt-vip{border-color:var(--sand);box-shadow:0 0 0 1px var(--sand)}
+#lvlUp{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);padding:18px 26px;display:grid;gap:4px;justify-items:center;text-align:center;pointer-events:none;z-index:20}
+#lvlUp b{font-family:var(--fd);font-size:56px;line-height:1;color:var(--sand)}
+#lvlUp span{font-size:13px;color:#d6dcd6}
+#lvlUp.show{animation:lvlpop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes lvlpop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#careerOv .gbox{width:min(760px,100%);max-height:100%;overflow:auto;padding:20px;display:grid;gap:16px}
+#careerOv h2{margin:0;font-family:var(--fd);font-size:22px}
+#careerBody{display:grid;gap:12px}
+.clvl{display:flex;gap:14px;align-items:center}
+.clvl>div:last-child{flex:1;display:grid;gap:6px}
+.cbadge{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--fd);font-size:26px;font-weight:800;color:#2a1d0b;background:var(--sand);flex:none}
+.cbar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+.cbar.sm{height:5px}
+.cbar i{display:block;height:100%;background:var(--tile)}
+.clvl .cbar i{background:var(--sand)}
+#careerBody small{font-size:12px;color:var(--muted)}
+.ctasks{display:grid;gap:8px}
+.ctask{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.ctask .ctop{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.ctask .ctop span{color:var(--sand);font-weight:700;white-space:nowrap;font-size:13px}
+.ctask.done{border-color:var(--tile)}.ctask.done .ctop span{color:var(--tile)}
+.ctypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ctype{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:3px;align-content:start}
+.ctype b{font-size:13px}.ctype span{font-size:12px;color:var(--sand);font-weight:700}
+.ctype.lock{opacity:.5}.ctype.lock span{color:var(--muted)}
+.cstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cstats div{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:2px}
+.cstats b{font-family:var(--fd);font-size:17px}
 #setOv .gbox{width:min(620px,100%);max-height:100%;overflow:auto;padding:20px;display:grid;gap:16px}
 #setOv h2{margin:0;font-family:var(--fd);font-size:22px}
 .sgrp{display:grid;gap:10px}
@@ -300,6 +339,7 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
   <div class="brand">Urganch Yo'llari</div>
   <div id="money">0 сум</div>
   <div id="rating">★ — · поездок 0</div>
+  <div id="lvl"><b id="lvlN">Ур. 1</b><i><em id="lvlBar"></em></i></div>
   <div id="fps" hidden></div>
 </div>
 
@@ -307,6 +347,7 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
   <button id="bTaxi" class="on" title="Такси: на линии / не на линии">🚕 Такси <kbd>T</kbd></button>
   <button id="bMap">Карта <kbd>M</kbd></button>
   <button id="bGarage">Гараж <kbd>G</kbd></button>
+  <button id="bCareer">Задания <kbd>J</kbd></button>
   <button id="bFines">Штрафы <b id="fineBadge" class="badge" hidden>0</b> <kbd>F</kbd></button>
   <button id="bCam">Камера <kbd>C</kbd></button>
   <button id="bNight">День/ночь <kbd>N</kbd></button>
@@ -337,12 +378,13 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
 </div>
 
 <div id="offer" class="glass" hidden>
-  <h3>Новый заказ</h3>
+  <h3>Новый заказ <span id="oType" class="jtag" hidden></span></h3>
   <div class="row"><span>Пассажир</span><b id="oName"></b></div>
   <div class="row"><span>Откуда</span><b id="oFrom"></b></div>
   <div class="row"><span>Куда</span><b id="oTo"></b></div>
   <div class="row"><span>Маршрут</span><b id="oDist"></b></div>
   <div class="fare" id="oFare"></div>
+  <div id="oNote" hidden></div>
   <div id="offerBar"></div>
   <div class="btns"><button class="no" id="oNo">Отказ</button><button class="yes" id="oYes">Принять · Enter</button></div>
 </div>
@@ -354,6 +396,7 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
 </div>
 
 <div id="flash"></div>
+<div id="lvlUp" class="glass" hidden></div>
 
 <div id="mapOv" hidden>
   <canvas id="bigmap"></canvas>
@@ -389,6 +432,14 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
     <p class="fnote">Оплатите штраф в течение 5 минут, и он обойдётся в половину суммы. Через 10 минут неоплаченный штраф спишется полностью.</p>
     <div id="fineList"></div>
     <div class="gfoot"><span id="fTotal" style="color:var(--muted)"></span><div class="fbtns"><button id="fPayAll" class="buy">Оплатить все</button><button id="fClose">Закрыть · F</button></div></div>
+  </div>
+</div>
+
+<div id="careerOv" class="overlay" hidden>
+  <div class="gbox glass">
+    <h2>Карьера таксиста</h2>
+    <div id="careerBody"></div>
+    <div class="gfoot"><span style="color:var(--muted)">Опыт дают поездки и задания. Каждый уровень: +2% к тарифу</span><button id="cClose">Закрыть · J</button></div>
   </div>
 </div>
 

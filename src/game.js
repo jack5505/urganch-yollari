@@ -166,7 +166,7 @@ function unpaid(){return (S.fineList||[]).filter(f=>!f.paid)}
 function fineCost(f){return Date.now()-f.t<DISC_MS?Math.round(f.amt/2):f.amt}
 function addFine(kind,amt,text){
   S.fineList=S.fineList||[];S.fineList.unshift({t:Date.now(),kind,amt,text,place:P.street||'',paid:false});
-  if(S.fineList.length>40)S.fineList.length=40;S.fines++;save();flashScreen();sfx('fine');
+  if(S.fineList.length>40)S.fineList.length=40;S.fines++;careerFine();save();flashScreen();sfx('fine');
   toast(text+' · штраф '+fmt(amt)+' · −50% при оплате за 5 мин (F)',true);updFineBadge();
 }
 function payFine(f){const c=fineCost(f);if(S.money<c)return false;S.money-=c;f.paid=true;sfx('cash');f.paidAmt=c;save();updFineBadge();return true}
@@ -195,7 +195,7 @@ function renderFines(){
   $('fPayAll').disabled=!total||S.money<total;
 }
 let finesOpen=false,finesT=0;
-function toggleFines(){const o=$('finesOv');if(o.hidden){$('garage').hidden=true;if(!$('mapOv').hidden)toggleMap();renderFines();o.hidden=false;paused=true;finesOpen=true}else{o.hidden=true;paused=false;finesOpen=false}}
+function toggleFines(){const o=$('finesOv');if(o.hidden){$('garage').hidden=true;$('careerOv').hidden=true;$('setOv').hidden=true;if(!$('mapOv').hidden)toggleMap();renderFines();o.hidden=false;paused=true;finesOpen=true}else{o.hidden=true;paused=false;finesOpen=false}}
 
 // ---------------- radar warning (anti-radar) ----------------
 let rwBeepT=0;
@@ -984,6 +984,7 @@ addEventListener('keydown',e=>{
     case 'KeyC':cycleCam();break;
     case 'KeyM':toggleMap();break;
     case 'KeyO':toggleSettings();break;
+    case 'KeyJ':toggleCareer();break;
     case 'KeyG':toggleGarage();break;
     case 'KeyF':toggleFines();break;
     case 'KeyN':setNight(!night);break;
@@ -992,7 +993,7 @@ addEventListener('keydown',e=>{
     case 'Enter':if(T.state==='offer')acceptOffer();break;
     case 'KeyX':if(T.state==='offer')declineOffer();else if(T.state==='pickup'||T.state==='ride')cancelJob();break;
     case 'KeyH':horn(true);break;
-    case 'Escape':if(!$('mapOv').hidden)toggleMap();if(!$('garage').hidden)toggleGarage();if(!$('finesOv').hidden)toggleFines();if(!$('setOv').hidden)toggleSettings();break;
+    case 'Escape':if(!$('mapOv').hidden)toggleMap();if(!$('garage').hidden)toggleGarage();if(!$('finesOv').hidden)toggleFines();if(!$('setOv').hidden)toggleSettings();if(!$('careerOv').hidden)toggleCareer();break;
   }
 });
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH')horn(false)});
@@ -1027,7 +1028,7 @@ function stepPlayer(dt,I){
   P.steer+=(sIn*maxS-P.steer)*Math.min(1,dt*(sIn?4.5:7));
   let yaw=fwd/(sp.len*0.62)*Math.tan(P.steer);
   if(I.hb&&Math.abs(fwd)>5)yaw*=1.6;
-  P.h+=yaw*dt;
+  P.h+=yaw*dt;P.yaw=yaw;
   const grip=I.hb?1.1:(P.offroad?4:sp.grip);
   lat*=Math.exp(-grip*dt);
   fx=Math.sin(P.h);fz=Math.cos(P.h);
@@ -1180,15 +1181,19 @@ function makeOffer(){
   let far=POI.filter(q=>{const k=Math.hypot(q.x-pick.x,q.z-pick.z);return k>700&&k<2800});if(!far.length)far=POI.filter(q=>q!==pick);
   const drop=far[Math.floor(rnd()*far.length)];
   const r=route(pick.x,pick.z,drop.x,drop.z);const dist=r?r.len:Math.hypot(drop.x-pick.x,drop.z-pick.z)*1.3;
-  const fare=Math.round((7000+dist/1000*8500)*spec().mult/500)*500;
-  return{pick,drop,dist,fare,name:NAMES[Math.floor(rnd()*NAMES.length)],ttl:20,toPick:d(pick)};
+  const type=pickJobType(),toPick=d(pick);
+  const fare=Math.round((7000+dist/1000*8500)*spec().mult*JT[type].mul*fareBonus()/500)*500;
+  return{pick,drop,dist,fare,type,limit:type==='urgent'?urgentLimit(dist,toPick):0,name:NAMES[Math.floor(rnd()*NAMES.length)],ttl:20,toPick};
 }
 const km=m=>m<995?Math.round(m/10)*10+' м':(m/1000).toFixed(1).replace('.',',')+' км';
 function showOffer(){sfx('order');
   const o=T.offer;$('oName').textContent=o.name;$('oFrom').textContent=o.pick.name+' · '+km(o.toPick)+' от вас';
-  $('oTo').textContent=o.drop.name;$('oDist').textContent=km(o.dist);$('oFare').textContent=fmt(o.fare);$('offer').hidden=false;
+  $('oTo').textContent=o.drop.name;$('oDist').textContent=km(o.dist);$('oFare').textContent=fmt(o.fare);
+  const t=JT[o.type];$('oType').textContent=t.tag;$('oType').hidden=!t.tag;$('oNote').textContent=o.type==='urgent'?'Успеть за '+mmss(o.limit)+'. '+t.note:(t.note||'');$('oNote').hidden=!t.note;
+  $('offer').className='glass'+(o.type!=='std'?' jt-'+o.type:'');$('offer').hidden=false;
 }
-function acceptOffer(){T.job=T.offer;T.offer=null;$('offer').hidden=true;T.state='pickup';T.rating=5;routeT=0;toast('Заказ принят. Едем за пассажиром');}
+function acceptOffer(){T.job=T.offer;T.offer=null;$('offer').hidden=true;T.state='pickup';T.rating=5;routeT=0;if(T.job.type==='urgent')T.job.left=T.job.limit;toast('Заказ принят. Едем за пассажиром'+(T.job.type==='urgent'?' · на всё '+mmss(T.job.limit):''));}
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function declineOffer(){T.offer=null;$('offer').hidden=true;T.state='idle';T.timer=6}
 function cancelJob(){T.job=null;T.state='idle';T.timer=8;toast('Заказ отменён',true);routeT=0}
 function toggleTaxi(){
@@ -1196,29 +1201,35 @@ function toggleTaxi(){
   if(!S.taxi){if(T.state==='offer')declineOffer();else if(T.state!=='idle')cancelJob();toast('Вы не на линии. Свободная езда')}
   else{T.timer=3;toast('Вы на линии. Ждите заказ')}
 }
-function penal(v,msg){if(T.state!=='ride')return;T.rating=Math.max(1,T.rating-v);toast(msg+' · ★'+T.rating.toFixed(1),true)}
+function penal(v,msg){if(T.state!=='ride')return;if(T.job.type==='vip')v*=2;T.rating=Math.max(1,T.rating-v);toast(msg+' · ★'+T.rating.toFixed(1),true)}
 function stepTaxi(dt,kmh){
   T.crashCd-=dt;
   if(!S.taxi)return;
   const d=p=>Math.hypot(p.x-P.x,p.z-P.z);
   if(T.state==='idle'){T.timer-=dt;if(T.timer<=0){T.offer=makeOffer();if(T.offer){T.state='offer';showOffer()}else T.timer=5}}
   else if(T.state==='offer'){T.offer.ttl-=dt;$('offerBar').style.width=(T.offer.ttl/20*100)+'%';if(T.offer.ttl<=0)declineOffer()}
-  else if(T.state==='pickup'){if(d(T.job.pick)<10&&kmh<6){T.state='boarding';T.timer=1.6;sfx('door');toast(T.job.name+' садится в машину…')}}
+  if(T.job&&T.job.type==='urgent'&&T.state!=='offer'){const w=T.job.left>0;T.job.left-=dt;if(w&&T.job.left<=0){T.job.late=true;toast('Опаздываем! Оплата будет меньше',true)}}
+  if(T.state==='pickup'){if(d(T.job.pick)<10&&kmh<6){const bag=T.job.type==='bag';T.state='boarding';T.timer=bag?4:1.6;sfx('door');toast(bag?T.job.name+' грузит вещи в багажник…':T.job.name+' садится в машину…')}}
   else if(T.state==='boarding'){T.timer-=dt;if(T.timer<=0){T.state='ride';T.t0=performance.now();routeT=0;toast('Едем: '+T.job.drop.name)}}
   else if(T.state==='ride'){
-    if(kmh>P.limit+20){T.speedT+=dt;if(T.speedT>3){T.speedT=0;penal(0.3,'Пассажиру страшно: слишком быстро')}}
+    if(kmh>P.limit+(T.job.type==='care'?5:20)){T.speedT+=dt;if(T.speedT>3){T.speedT=0;penal(0.3,'Пассажиру страшно: слишком быстро')}}
     if(d(T.job.drop)<10&&kmh<6){
-      const r=T.rating,tip=r>=4.8?0.2:r>=4?0.1:0,pay=Math.round(T.job.fare*(r<2.5?0.5:1)),tipS=Math.round(T.job.fare*tip/500)*500;
-      sfx('door');setTimeout(()=>sfx('cash'),350);S.money+=pay+tipS;S.trips++;S.ratingSum+=r;S.ratingN++;save();
-      toast('+'+fmt(pay)+(tipS?' и чаевые '+fmt(tipS):'')+' · оценка ★'+r.toFixed(1),false,true);
-      T.job=null;T.state='idle';T.timer=4;routeT=0;
+      const j=T.job;if(j.late)T.rating=Math.max(1,T.rating-1);
+      const r=T.rating,tip=j.late?0:r>=4.8?0.2:r>=4?0.1:0,pay=Math.round(j.fare*(r<2.5?0.5:1)*(j.late?0.6:1)/500)*500,tipS=Math.round(j.fare*tip/500)*500;
+      sfx('door');setTimeout(()=>sfx('cash'),350);S.money+=pay+tipS;S.trips++;S.ratingSum+=r;S.ratingN++;
+      const xp=careerTrip(j,r,pay+tipS);save();
+      toast('+'+fmt(pay)+(tipS?' и чаевые '+fmt(tipS):'')+' · ★'+r.toFixed(1)+' · +'+xp+' опыта'+(j.late?' · опоздание':''),!!j.late,!j.late);
+      const avg=S.ratingN?S.ratingSum/S.ratingN:5;
+      T.job=null;T.state='idle';T.timer=avg<3.5?12:avg<4.2?7:4;routeT=0;
     }
   }
 }
 function onCrash(v){
   P.shake=Math.min(1,v/10);sfxThump(v);if(v>5)policeReport('ДТП',70);
-  if(T.state==='ride'&&T.crashCd<=0){T.crashCd=1.2;penal(v>8?0.8:0.4,'Удар!')}
+  if(T.state==='ride'&&T.crashCd<=0){T.crashCd=1.2;const k=T.job.type==='bag'||T.job.type==='care'?2:1;penal((v>8?0.8:0.4)*k,T.job.type==='bag'?'Удар! Вещи в багажнике':'Удар!')}
 }
+
+/*@include career.js*/
 
 // ---------------- radar ----------------
 function stepRadars(dt,kmh){
@@ -1369,9 +1380,11 @@ function hudSlow(kmh){
   $('limit').textContent=P.limit;
   const tg=target(),rem=curRoute?curRoute.len:tg?Math.hypot(tg.x-P.x,tg.z-P.z):0;
   let m='';
-  if(T.state==='pickup')m='Заберите <b>'+T.job.name+'</b> у «'+esc(T.job.pick.name)+'» · '+km(rem);
+  const urg=T.job&&T.job.type==='urgent'?' · <span class="'+(T.job.left<=0?'late':T.job.left<30?'warn':'')+'">⏱ '+(T.job.left<=0?'опоздание':mmss(T.job.left))+'</span>':'';
+  const tag=T.job&&JT[T.job.type].tag?'<i class="jtag">'+JT[T.job.type].tag+'</i> ':'';
+  if(T.state==='pickup')m=tag+'Заберите <b>'+T.job.name+'</b> у «'+esc(T.job.pick.name)+'» · '+km(rem)+urg;
   else if(T.state==='boarding')m='Пассажир садится…';
-  else if(T.state==='ride')m='Везите в «<b>'+esc(T.job.drop.name)+'</b>» · '+km(rem)+' · ★'+T.rating.toFixed(1);
+  else if(T.state==='ride')m=tag+'Везите в «<b>'+esc(T.job.drop.name)+'</b>» · '+km(rem)+' · ★'+T.rating.toFixed(1)+urg;
   else if(way)m='Метка GPS · '+km(rem);
   else if(S.taxi&&T.state==='idle')m='На линии. Ищем заказ…';
   $('mission').innerHTML=m;
@@ -1573,7 +1586,7 @@ msi.addEventListener('input',()=>{const r=searchPOI(msi.value);mres.innerHTML=''
   for(const p of r){const b=document.createElement('button');b.innerHTML='<b>'+esc(p.name)+'</b><span>'+km(Math.hypot(p.x-P.x,p.z-P.z))+'</span>';b.onclick=()=>pickPOI(p);mres.appendChild(b)}mres.hidden=false});
 msi.addEventListener('keydown',e=>{if(e.key==='Enter'){const r=searchPOI(msi.value);if(r[0])pickPOI(r[0])}});
 addEventListener('resize',()=>reqBig());
-function toggleMap(){const o=$('mapOv');if(o.hidden){$('garage').hidden=true;$('finesOv').hidden=true;finesOpen=false;paused=false;o.hidden=false;mapOpen=true;if(!MV.init)fitCity();drawBig()}else{o.hidden=true;mapOpen=false;MV.hover=null;$('mTip').hidden=true}}
+function toggleMap(){const o=$('mapOv');if(o.hidden){$('garage').hidden=true;$('finesOv').hidden=true;$('careerOv').hidden=true;$('setOv').hidden=true;finesOpen=false;paused=false;o.hidden=false;mapOpen=true;if(!MV.init)fitCity();drawBig()}else{o.hidden=true;mapOpen=false;MV.hover=null;$('mTip').hidden=true}}
 
 // ---------------- garage ----------------
 function renderGarage(){
@@ -1590,8 +1603,9 @@ function renderGarage(){
     const b=document.createElement('button');
     if(sel){b.textContent='Выбрана';b.disabled=true}
     else if(own){b.textContent='Выбрать';b.onclick=()=>{S.car=c.id;save();spawnCar();renderGarage()}}
+    else if(lvl()<(CAR_LVL[c.id]||1)){b.textContent='С уровня '+CAR_LVL[c.id]+' · '+fmt(c.price);b.disabled=true}
     else{b.className='buy';b.textContent='Купить · '+fmt(c.price);b.disabled=S.money<c.price;
-      b.onclick=()=>{if(S.money<c.price)return;S.money-=c.price;S.owned.push(c.id);S.car=c.id;save();spawnCar();renderGarage();toast('Куплено: '+c.name,false,true)}}
+      b.onclick=()=>{if(S.money<c.price||lvl()<(CAR_LVL[c.id]||1))return;S.money-=c.price;S.owned.push(c.id);S.car=c.id;save();spawnCar();renderGarage();toast('Куплено: '+c.name,false,true)}}
     d.appendChild(b);box.appendChild(d);
   }
   const sw=$('swatches');sw.innerHTML='';const cur=S.color[S.car]||COLORS[0];
@@ -1599,7 +1613,7 @@ function renderGarage(){
     b.onclick=()=>{S.color[S.car]=col;save();carObj.userData.bodyM.color.set(col).convertSRGBToLinear();renderGarage()};sw.appendChild(b)}
   $('gMoney').textContent='На счету: '+fmt(S.money);
 }
-function toggleGarage(){const o=$('garage');if(o.hidden){if(!$('mapOv').hidden)toggleMap();$('finesOv').hidden=true;finesOpen=false;renderGarage();o.hidden=false;paused=true}else{o.hidden=true;paused=false}}
+function toggleGarage(){const o=$('garage');if(o.hidden){if(!$('mapOv').hidden)toggleMap();$('finesOv').hidden=true;$('careerOv').hidden=true;$('setOv').hidden=true;finesOpen=false;renderGarage();o.hidden=false;paused=true}else{o.hidden=true;paused=false}}
 $('gClose').onclick=toggleGarage;
 $('fClose').onclick=toggleFines;$('bFines').onclick=toggleFines;
 $('fPayAll').onclick=()=>{let n=0;for(const f of unpaid())if(payFine(f))n++;if(n)toast('Оплачено штрафов: '+n,false,true);renderFines()};
@@ -1613,7 +1627,7 @@ $('bSound').onclick=()=>{S.muted=!S.muted;save();$('bSound').classList.toggle('o
 $('oYes').onclick=acceptOffer;$('oNo').onclick=declineOffer;
 $('bTaxi').classList.toggle('on',S.taxi);$('bSound').classList.toggle('on',!S.muted);
 // settings
-function toggleSettings(){const o=$('setOv');if(o.hidden){if(!$('mapOv').hidden)toggleMap();$('garage').hidden=true;$('finesOv').hidden=true;finesOpen=false;renderSettings();o.hidden=false;paused=true}else{o.hidden=true;paused=false}}
+function toggleSettings(){const o=$('setOv');if(o.hidden){if(!$('mapOv').hidden)toggleMap();$('garage').hidden=true;$('finesOv').hidden=true;$('careerOv').hidden=true;finesOpen=false;renderSettings();o.hidden=false;paused=true}else{o.hidden=true;paused=false}}
 function renderSettings(){
   document.querySelectorAll('.qsel button').forEach(b=>b.classList.toggle('sel',b.dataset.q===GFX.q));
   $('sAuto').checked=GFX.auto;$('sFps').checked=GFX.fps;
@@ -1690,7 +1704,7 @@ function frame(now){
     if(hit>3.5&&P.crashCd<=0){P.crashCd=0.5;onCrash(hit)}P.crashCd-=dt;
     for(const o of NPC)stepNPC(o,dt);
     roadT-=dt;if(roadT<=0){roadT=0.15;const nr=nearestRoad(P.x,P.z,40);P.offroad=!nr||nr.d>nr.road[0]/2+1.5;if(nr){P.street=nr.road[1];P.limit=limitFor(nr.road[0])}}
-    stepTaxi(dt,kmh);stepRadars(dt,kmh);playerSignals(kmh);radarWarn(dt,kmh);
+    stepTaxi(dt,kmh);if(T.state==='ride')rideComfort(dt,kmh,I);careerDrive(dt,kmh);stepRadars(dt,kmh);playerSignals(kmh);radarWarn(dt,kmh);
     policeWatch(kmh);stepChase(dt,kmh);
     {const ji=jamAt(P.x,P.z);if(ji>=0&&ji!==jamIn)toast('Пробка: '+JAM[ji].name+'. Навигатор ищет объезд');jamIn=ji}
     sigTime+=dt;sigDirty-=dt;if(sigDirty<=0){sigDirty=0.2;updateSignalLamps(false)}
