@@ -1,0 +1,98 @@
+// ---------------- real 3D car models (glTF) ----------------
+// Cars listed in MODEL_SRC are drawn from glTF files when they load; everything else (and the
+// low graphics profile, or a failed download) keeps the procedural bodies. Files come pre-processed
+// by the model pipeline: groups `body`, `seats`, `w_a`..`w_d` (one per wheel), geometry baked in
+// car space, meshopt-compressed. Here each file is turned into shared per-role geometries once.
+const MODEL_SRC={
+  lazur:{hi:'models/cobalt_hi.glb',lo:'models/cobalt_lo.glb',flip:true,
+    credit:'«Chevrolet Cobalt LTZ 2014» — Q.SARDOR, CC-BY-4.0',
+    // glTF material name -> role
+    roles:{Realistic_Car_Paint:'paint',Car_windshield_glass:'glass',left_front_light:'lens',right_front_light:'lens',
+      'right_rear_light.001':'tail',left_rear_light:'tail','escape.008':'chrome','roda.026':'rim','roda.043':'rim',
+      'painel.1':'cabin','steering_ok.0':'cabin','bancos.4':'cabin','bump_front_ok.014':'trim',TAIL_LENS:'tail'},
+    wheelRoles:{'bump_front_ok.014':'tire','escape.008':'trim'},
+    plateF:0.42,plateR:0.78}, // plate heights (m) after scaling
+};
+const MODELS={};        // id -> {hi:prep, lo:prep}
+const useModels=GFX.q!=='low';
+function floatAttr(a){
+  const n=a.count,k=a.itemSize,o=new Float32Array(n*k),arr=a.isInterleavedBufferAttribute?a.data.array:a.array;
+  const sc=!a.normalized?1:arr instanceof Int16Array?1/32767:arr instanceof Int8Array?1/127:arr instanceof Uint16Array?1/65535:arr instanceof Uint8Array?1/255:1;
+  for(let i=0;i<n;i++){o[i*k]=a.getX(i)*sc;if(k>1)o[i*k+1]=a.getY(i)*sc;if(k>2)o[i*k+2]=a.getZ(i)*sc;if(k>3)o[i*k+3]=a.getW(i)*sc}
+  if(a.normalized&&sc!==1)for(let i=0;i<o.length;i++)if(o[i]<-1)o[i]=-1;
+  return new THREE.BufferAttribute(o,k);
+}
+function plainGeo(src,mat){
+  let g=new THREE.BufferGeometry();
+  g.setAttribute('position',floatAttr(src.attributes.position));
+  if(src.attributes.normal)g.setAttribute('normal',floatAttr(src.attributes.normal));
+  if(src.index)g.setIndex(Array.from(src.index.array));
+  g.applyMatrix4(mat);
+  g=g.index?g.toNonIndexed():g;
+  if(!g.attributes.normal)g.computeVertexNormals();
+  g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));
+  return g;
+}
+function prepModel(gltf,sp,cfg){
+  const root=gltf.scene;root.updateMatrixWorld(true);
+  const body={},wheels={};
+  root.traverse(o=>{
+    if(!o.isMesh)return;
+    let w=null;for(let p=o;p;p=p.parent)if(/^w_[a-d]$/.test(p.name)){w=p.name;break}
+    const mn=(o.material&&o.material.name)||'';
+    const role=(w&&cfg.wheelRoles[mn])||cfg.roles[mn]||'trim';
+    const g=plainGeo(o.geometry,o.matrixWorld);
+    const bucket=w?(wheels[w]=wheels[w]||{}):body;(bucket[role]=bucket[role]||[]).push(g);
+  });
+  // normalise: face +z, length = sp.len, wheels on the ground, centred
+  const all=[];for(const k in body)all.push(...body[k]);for(const w in wheels)for(const k in wheels[w])all.push(...wheels[w][k]);
+  const M=new THREE.Matrix4();if(cfg.flip)M.makeRotationY(Math.PI);
+  for(const g of all)g.applyMatrix4(M);
+  const bb=new THREE.Box3();for(const g of all){g.computeBoundingBox();bb.union(g.boundingBox)}
+  // length from the painted body only (mirrors/antenna don't count)
+  const pb=new THREE.Box3();for(const g of body.paint||all)pb.union(g.boundingBox);
+  const s=sp.len/(pb.max.z-pb.min.z);
+  const T=new THREE.Matrix4().makeScale(s,s,s).premultiply(new THREE.Matrix4().makeTranslation(-(pb.min.x+pb.max.x)/2*s,-bb.min.y*s,-(pb.min.z+pb.max.z)/2*s));
+  for(const g of all)g.applyMatrix4(T);
+  const out={parts:{},wheels:[],top:(bb.max.y-bb.min.y)*s,roofY:(pb.max.y-bb.min.y)*s,wid:(pb.max.x-pb.min.x)*s};
+  for(const k in body)out.parts[k]=mergeGeos(body[k]);
+  for(const w in wheels){
+    const parts={},wb=new THREE.Box3();for(const k in wheels[w]){parts[k]=mergeGeos(wheels[w][k]);parts[k].computeBoundingBox();wb.union(parts[k].boundingBox)}
+    const c=wb.getCenter(new THREE.Vector3());for(const k in parts)parts[k].translate(-c.x,-c.y,-c.z);
+    out.wheels.push({c,parts,r:(wb.max.y-wb.min.y)/2});
+  }
+  return out;
+}
+function loadModels(onProgress){
+  if(!useModels||!THREE.GLTFLoader)return Promise.resolve();
+  const loader=new THREE.GLTFLoader();if(typeof MeshoptDecoder!=='undefined')loader.setMeshoptDecoder(MeshoptDecoder);
+  const jobs=[];
+  for(const id in MODEL_SRC){const cfg=MODEL_SRC[id],sp=CAR_BY(id);if(!sp)continue;MODELS[id]={};
+    for(const lv of['hi','lo']){const url=(window.__modelURL&&window.__modelURL[cfg[lv]])||cfg[lv];
+      jobs.push(new Promise(res=>loader.load(url,gl=>{try{MODELS[id][lv]=prepModel(gl,sp,cfg)}catch(e){console.warn('model',id,e)}if(onProgress)onProgress();res()},undefined,e=>{console.warn('model load',url,e);res()})))}}
+  return Promise.all(jobs);
+}
+function modelFor(sp,lite){const m=MODELS[sp.id];if(!m)return null;return (lite?m.lo||m.hi:m.hi||m.lo)||null}
+function buildModelCar(sp,color,opts,M){
+  const cfg=MODEL_SRC[sp.id],g=new THREE.Group(),paint=paintM(color,opts.unique);
+  for(const k in M.parts){
+    const mat=k==='paint'?paint:k==='tail'?(opts.unique?CM.tail.clone():CM.tail):(CM[k]||CM.trim);
+    const m=new THREE.Mesh(M.parts[k],mat);if(opts.shadow&&(k==='paint'||k==='glass'))m.castShadow=true;g.add(m);if(k==='tail')g.userData.tail=m;
+  }
+  const blob=new THREE.Mesh(new THREE.PlaneGeometry(sp.wid+0.9,sp.len+0.9),blobM);blob.rotation.x=-Math.PI/2;blob.position.y=0.11;blob.renderOrder=1;g.add(blob);
+  const pm=new THREE.MeshStandardMaterial({map:plateTex(),roughness:0.5,metalness:0.1});
+  const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.115),pm);pf.position.set(0,cfg.plateF,sp.len/2+0.01);g.add(pf);
+  const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.115),pm);pr.position.set(0,cfg.plateR,-sp.len/2-0.01);pr.rotation.y=Math.PI;g.add(pr);
+  if(opts.sign){
+    const sm=[new THREE.MeshBasicMaterial({color:0xf3c623}),new THREE.MeshBasicMaterial({color:0xf3c623}),new THREE.MeshBasicMaterial({color:0xf3c623}),darkM,new THREE.MeshBasicMaterial({map:signTex}),new THREE.MeshBasicMaterial({map:signTex})];
+    const sg=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.2,0.14),sm);sg.position.set(0,M.roofY+0.1,(sp.f.xrf+sp.f.xrr)/2);g.add(sg);g.userData.sign=sg;
+  }
+  const wheels=[],steer=[];
+  for(const W of M.wheels){
+    const piv=new THREE.Group();piv.position.copy(W.c);const w=new THREE.Group();
+    for(const k in W.parts){const m=new THREE.Mesh(W.parts[k],CM[k]||CM.trim);if(opts.shadow&&k==='tire')m.castShadow=true;w.add(m)}
+    piv.add(w);g.add(piv);wheels.push(w);if(W.c.z>0)steer.push(piv);
+  }
+  g.userData.wheels=wheels;g.userData.steer=steer;g.userData.bodyM=paint;g.userData.model=true;
+  return g;
+}

@@ -754,6 +754,7 @@ function carGeometry(sp){
 
 function buildCar(sp,color,opts){
   opts=opts||{};
+  if(!opts.procedural){const M=modelFor(sp,opts.lite);if(M)return buildModelCar(sp,color,opts,M)}
   const G=carGeometry(sp),g=new THREE.Group(),f=sp.f;
   const paint=paintM(color,opts.unique);
   const plateM=new THREE.MeshStandardMaterial({map:plateTex(),roughness:0.5,metalness:0.1});
@@ -774,6 +775,8 @@ function buildCar(sp,color,opts){
   g.userData.wheels=wheels;g.userData.steer=steer;g.userData.bodyM=paint;
   return g;
 }
+
+/*@include models.js*/
 
 // ---------------- traffic lights ----------------
 const SIG=[],ZEB=[],zebGrid=new Map();let sigArrowBg=null,sigArrowL=null,sigOfNode=null,sigTime=0,sigHeads=[],sigLamps=null,sigDirty=0;
@@ -966,7 +969,7 @@ function buildPosts(){
     if(POSTS.some(p=>Math.hypot(p.x-c[0],p.z-c[1])<900))continue;
     if(SIG.some(s=>Math.hypot(s.x-c[0],s.z-c[1])<s.r+40)||radars.some(r=>Math.hypot(r.x-c[0],r.z-c[1])<150))continue;
     const ux=(c[2]-c[0])/L,uz=(c[3]-c[1])/L,w=c[4][0],o=w/2+1.1,px=c[0]-uz*o,pz=c[1]+ux*o;
-    const m=buildCar(CAR_BY('lazur'),'#f4f4f2',{shadow:true});dressPolice(m,CAR_BY('lazur'));m.position.set(px,0.12,pz);m.rotation.y=Math.atan2(ux,uz);scene.add(m);linearizeObj(m);
+    const m=buildCar(CAR_BY('lazur'),'#f4f4f2',{shadow:true,procedural:true});dressPolice(m,CAR_BY('lazur'));m.position.set(px,0.12,pz);m.rotation.y=Math.atan2(ux,uz);scene.add(m);linearizeObj(m);
     const off=buildOfficer();const ox=px-uz*1.4+ux*2.6,oz=pz+ux*1.4+uz*2.6;off.position.set(ox,0.12,oz);off.rotation.y=Math.atan2(uz,-ux);scene.add(off);linearizeObj(off);
     POSTS.push({x:px,z:pz,h:Math.atan2(ux,uz),m,off,busy:false,street:c[4][1]||''});
   }
@@ -1137,7 +1140,7 @@ function spawnNPC(o){
   if(JAM.length&&rnd()<0.6){const js=JAM.filter(j=>{const d=Math.hypot(j.x-P.x,j.z-P.z);return d<750&&d>60});if(js.length){const j=js[Math.floor(rnd()*js.length)];for(let t=0;t<40;t++){const n=majorNodes[Math.floor(rnd()*majorNodes.length)];if(jamNode[n]&&Math.hypot(NX[n]-j.x,NZ[n]-j.z)<j.r&&Math.hypot(NX[n]-P.x,NZ[n]-P.z)>60){a=n;break}}}}
   if(a<0)a=majorNodes[Math.floor(rnd()*majorNodes.length)];
   const opts=ADJ[a].filter(e=>e[1]<=2);const e=opts[Math.floor(rnd()*opts.length)]||ADJ[a][0];if(!e)return null;
-  if(!o){const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CAR_BY('lazur'):npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:Q.npcShadow,lite:true}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp);scene.add(o.m);linearizeObj(o.m)}
+  if(!o){const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CAR_BY('lazur'):npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:Q.npcShadow,lite:true,procedural:pol}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp);scene.add(o.m);linearizeObj(o.m)}
   Object.assign(o,{a,b:e[0],len:e[2],cls:e[1],t:0,v:6,stop:0});o.nx=npcPick(o.a,o.b);o.left=npcIsLeft(o.a,o.b,o.nx);
   const p=npcPos(o);o.x=p[0];o.z=p[1];o.h=p[2];
   return o;
@@ -1837,5 +1840,11 @@ function boot(){
 paintSky(0x4b93d6,0xeadfc6);
 camera.position.set(0,200,200);camera.lookAt(0,0,0);
 requestAnimationFrame(frame);
-setTimeout(()=>{try{boot()}catch(e){console.error(e);$('go').textContent='Ошибка: '+e.message}},60);
+setTimeout(()=>{
+  // real car models first (they replace procedural bodies); never wait more than 12 s for them
+  let done=0;const total=Object.keys(MODEL_SRC).length*2;
+  const prog=()=>{done++;$('go').textContent='Загружаем машины… '+Math.round(done/total*100)+'%'};
+  if(useModels&&THREE.GLTFLoader)$('go').textContent='Загружаем машины…';
+  Promise.race([loadModels(prog),new Promise(r=>setTimeout(r,12000))]).then(()=>{$('go').textContent='Строим город…';setTimeout(()=>{try{boot()}catch(e){console.error(e);$('go').textContent='Ошибка: '+e.message}},30)});
+},60);
 })();

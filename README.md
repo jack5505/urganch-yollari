@@ -47,5 +47,9 @@ python3 tools/build.py          # после правок в src/ или data/
 ./tools/fetch_osm.sh            # обновить карту из OpenStreetMap (по желанию)
 ```
 
+## 3D-модели
+- Седан Lazur — модель «[Chevrolet Cobalt LTZ 2014](https://sketchfab.com/3d-models/chevrolet-cobalt-ltz-2014-f91cbef731444f939e263041400216ca)», автор [Q.SARDOR](https://sketchfab.com/qsardor57913), лицензия [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/). Упрощена для браузера (две версии: `models/cobalt_hi.glb` для машины игрока, `models/cobalt_lo.glb` для потока).
+- На качестве «Низкое» и если модель не загрузилась, используются машины, нарисованные кодом.
+
 ## Лицензия данных
 Данные карты © участники OpenStreetMap, доступны по лицензии ODbL: https://www.openstreetmap.org/copyright
