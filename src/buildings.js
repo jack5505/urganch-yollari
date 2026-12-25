@@ -267,6 +267,7 @@ function buildBuildings(){
     for(let i=0;i<n;i++){const px=b[1+i*2],pz=b[2+i*2];pts.push([px,pz]);cx+=px;cz+=pz}
     for(let i=0;i<n;i++){const a=pts[i],c=pts[(i+1)%n];A+=a[0]*c[1]-c[0]*a[1]}
     cx/=n;cz/=n;const area=Math.abs(A)/2;
+    if(lmSkip(cx,cz))continue;
     const key=Math.floor(cx/CH)+'_'+Math.floor(cz/CH);let g=chunks.get(key);if(!g)chunks.set(key,g=BB());
     const sh=0.93+rnd()*0.09,base=lpal(ty.pal)[Math.floor(rnd()*ty.pal.length)],wc=[base[0]*sh,base[1]*sh,base[2]*sh];
     const ob=(k==='h'||k==='a'||k==='m')?polyOBB(pts):null;

@@ -12,9 +12,9 @@ if(!['low','mid','high'].includes(GFX.q))GFX.q=isTouch?'mid':'high';
 function saveGfx(){try{localStorage.setItem(QKEY,JSON.stringify(GFX))}catch(e){}}
 const DPR=devicePixelRatio||1;
 const QPROF={
-  low: {pr:1,aa:false,shadows:false,shadowRes:1024,peds:24,npc:8,jam:5,police:2,trees:5000,loggias:false,fastRoof:true,fog:[140,620],npcShadow:false,mirror:false},
-  mid: {pr:1.5,aa:!isTouch,shadows:!isTouch,shadowRes:1024,peds:isTouch?50:80,npc:isTouch?14:22,jam:isTouch?10:16,police:isTouch?2:3,trees:isTouch?12000:22000,loggias:false,fastRoof:isTouch,fog:[200,1000],npcShadow:false,mirror:!isTouch},
-  high:{pr:2,aa:true,shadows:true,shadowRes:2048,peds:130,npc:32,jam:24,police:4,trees:40000,loggias:true,fastRoof:false,fog:[220,1250],npcShadow:true,mirror:true},
+  low: {pr:1,aa:false,shadows:false,shadowRes:1024,peds:24,npc:8,jam:5,police:2,bus:1,trees:5000,loggias:false,fastRoof:true,fog:[140,620],npcShadow:false,mirror:false},
+  mid: {pr:1.5,aa:!isTouch,shadows:!isTouch,shadowRes:1024,peds:isTouch?50:80,npc:isTouch?14:22,jam:isTouch?10:16,police:isTouch?2:3,bus:isTouch?1:2,trees:isTouch?12000:22000,loggias:false,fastRoof:isTouch,fog:[200,1000],npcShadow:false,mirror:!isTouch},
+  high:{pr:2,aa:true,shadows:true,shadowRes:2048,peds:130,npc:32,jam:24,police:4,bus:3,trees:40000,loggias:true,fastRoof:false,fog:[220,1250],npcShadow:true,mirror:true},
 };
 const Q=QPROF[GFX.q];Q.pr=Math.min(DPR,Q.pr);
 const QNAMES={low:'Низкое',mid:'Среднее',high:'Высокое'};
@@ -320,6 +320,7 @@ function buildWorld(){
 
   // buildings: typed architecture (see buildings.js)
   buildBuildings();
+  buildLandmarks();
 
   // major nodes (for traffic)
   for(let i=0;i<NX.length;i++)if(ADJ[i].some(e=>e[1]<=2))majorNodes.push(i);
@@ -778,6 +779,8 @@ function buildCar(sp,color,opts){
 }
 
 /*@include models.js*/
+/*@include bus.js*/
+/*@include landmarks.js*/
 
 // ---------------- traffic lights ----------------
 const SIG=[],ZEB=[],zebGrid=new Map();let sigArrowBg=null,sigArrowL=null,sigOfNode=null,sigTime=0,sigHeads=[],sigLamps=null,sigDirty=0;
@@ -920,7 +923,7 @@ function spawnJamCar(o){
   for(let t=0;t<12;t++){const e=inb[Math.floor(rnd()*inb.length)];
     Object.assign(o,{a:e[4],b:e[0],len:e[2]||1,cls:e[1],t:rnd()*(e[2]||1),v:1,stop:0,idle:false,zone:best});
     const p=npcPos(o);if(NPC.some(q=>q!==o&&!q.idle&&Math.hypot(q.x-p[0],q.z-p[1])<6))continue;
-    o.x=p[0];o.z=p[1];o.h=p[2];o.nx=npcPick(o.a,o.b);o.left=npcIsLeft(o.a,o.b,o.nx);o.m.visible=true;
+    o.x=p[0];o.z=p[1];o.h=p[2];o.nx=npcPick(o.a,o.b,o.bus?1:2);o.left=npcIsLeft(o.a,o.b,o.nx);o.m.visible=true;
     if(Math.hypot(o.x-P.x,o.z-P.z)<25)continue;return}
   o.idle=true;o.m.visible=false;
 }
@@ -1136,19 +1139,25 @@ const NPC=[];const NPC_N=Q.npc,POLICE_N=Q.police;
 const npcSpecs='uchqun uchqun uchqun uchqun lazur lazur lazur lazur lazur turon turon sardor sardor bahodir'.split(' ').map(CAR_BY);
 const npcCols=['#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e2e1dc','#ecebe6','#c9cdd0','#b9bec2','#1d2226','#55595e','#2f4f7c','#d9cfb8','#8c1f28','#5b6b4a'];
 function spawnNPC(o){
+  // city buses: a few per quality level, only on the main roads
+  const bus=o?!!o.bus:(NPC.filter(q=>q.bus).length<(Q.bus||0)&&NPC.length%7===1);
+  const busOk=n=>!bus||ADJ[n].some(e=>e[1]<=1);
   let a=-1;
-  for(let t=0;t<60;t++){const n=majorNodes[Math.floor(rnd()*majorNodes.length)];const d=Math.hypot(NX[n]-P.x,NZ[n]-P.z);if(d>90&&d<650){a=n;break}}
-  if(JAM.length&&rnd()<0.6){const js=JAM.filter(j=>{const d=Math.hypot(j.x-P.x,j.z-P.z);return d<750&&d>60});if(js.length){const j=js[Math.floor(rnd()*js.length)];for(let t=0;t<40;t++){const n=majorNodes[Math.floor(rnd()*majorNodes.length)];if(jamNode[n]&&Math.hypot(NX[n]-j.x,NZ[n]-j.z)<j.r&&Math.hypot(NX[n]-P.x,NZ[n]-P.z)>60){a=n;break}}}}
+  for(let t=0;t<60;t++){const n=majorNodes[Math.floor(rnd()*majorNodes.length)];const d=Math.hypot(NX[n]-P.x,NZ[n]-P.z);if(d>90&&d<650&&busOk(n)){a=n;break}}
+  if(JAM.length&&rnd()<0.6&&!bus){const js=JAM.filter(j=>{const d=Math.hypot(j.x-P.x,j.z-P.z);return d<750&&d>60});if(js.length){const j=js[Math.floor(rnd()*js.length)];for(let t=0;t<40;t++){const n=majorNodes[Math.floor(rnd()*majorNodes.length)];if(jamNode[n]&&Math.hypot(NX[n]-j.x,NZ[n]-j.z)<j.r&&Math.hypot(NX[n]-P.x,NZ[n]-P.z)>60){a=n;break}}}}
   if(a<0)a=majorNodes[Math.floor(rnd()*majorNodes.length)];
-  const opts=ADJ[a].filter(e=>e[1]<=2);const e=opts[Math.floor(rnd()*opts.length)]||ADJ[a][0];if(!e)return null;
-  if(!o){const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CAR_BY('lazur'):npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:Q.npcShadow,lite:true}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp);scene.add(o.m);linearizeObj(o.m)}
-  Object.assign(o,{a,b:e[0],len:e[2],cls:e[1],t:0,v:6,stop:0});o.nx=npcPick(o.a,o.b);o.left=npcIsLeft(o.a,o.b,o.nx);
+  let opts=ADJ[a].filter(e=>e[1]<=(bus?1:2));if(!opts.length)opts=ADJ[a].filter(e=>e[1]<=2);const e=opts[Math.floor(rnd()*opts.length)]||ADJ[a][0];if(!e)return null;
+  if(!o){
+    if(bus)o={sp:BUS_SPEC,bus:true,hl:6,wr:BUS_D.wr,police:false,m:buildBus({shadow:Q.npcShadow}),x:0,z:0,h:0,busT:15+rnd()*40};
+    else{const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CAR_BY('lazur'):npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:Q.npcShadow,lite:true}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp)}
+    scene.add(o.m);linearizeObj(o.m)}
+  Object.assign(o,{a,b:e[0],len:e[2],cls:e[1],t:0,v:6,stop:0});o.nx=npcPick(o.a,o.b,o.bus?1:2);o.left=npcIsLeft(o.a,o.b,o.nx);
   const p=npcPos(o);o.x=p[0];o.z=p[1];o.h=p[2];
   return o;
 }
-function npcPick(a,b){
-  const L=Math.hypot(NX[b]-NX[a],NZ[b]-NZ[a])||1,dx=(NX[b]-NX[a])/L,dz=(NZ[b]-NZ[a])/L;
-  let c=ADJ[b].filter(e=>e[0]!==a&&e[1]<=2);if(!c.length)c=ADJ[b].filter(e=>e[0]!==a);
+function npcPick(a,b,lim){
+  lim=lim||2;const L=Math.hypot(NX[b]-NX[a],NZ[b]-NZ[a])||1,dx=(NX[b]-NX[a])/L,dz=(NZ[b]-NZ[a])/L;
+  let c=ADJ[b].filter(e=>e[0]!==a&&e[1]<=lim);if(!c.length&&lim<2)c=ADJ[b].filter(e=>e[0]!==a&&e[1]<=2);if(!c.length)c=ADJ[b].filter(e=>e[0]!==a);
   let next=null,bs=-9;
   for(const e of c){const ex=(NX[e[0]]-NX[b])/(e[2]||1),ez=(NZ[e[0]]-NZ[b])/(e[2]||1);const s=ex*dx+ez*dz+rnd()*1.1;if(s>bs){bs=s;next=e}}
   return next||ADJ[b].find(e=>e[0]===a)||null;
@@ -1162,12 +1171,14 @@ function npcPos(o){
 function stepNPC(o,dt){
   if(o.chasing)return;
   if(o.idle){o.retry=(o.retry||0)-dt;if(o.retry<=0){o.retry=2;spawnJamCar(o)}return}
-  let cruise=[15,12,9.5,7][o.cls]||8;const inJam=jamNode&&(jamNode[o.a]||jamNode[o.b]);if(inJam)cruise*=0.2;let want=cruise;
+  let cruise=([15,12,9.5,7][o.cls]||8)*(o.bus?0.8:1);const inJam=jamNode&&(jamNode[o.a]||jamNode[o.b]);if(inJam)cruise*=0.2;let want=cruise;
   const fx=Math.sin(o.h),fz=Math.cos(o.h);
-  const gap=inJam?5.2:6;const chk=(x,z,rad)=>{const dx=x-o.x,dz=z-o.z,f=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx);if(f>0&&f<rad&&l<2.6)want=Math.min(want,Math.max(0,(f-gap)*0.8))};
-  chk(P.x,P.z,18);for(const q of NPC)if(q!==o&&!q.chasing&&!q.idle)chk(q.x,q.z,14);if(CHASE)chk(CHASE.x,CHASE.z,16);for(const pp of POSTS)if(!pp.busy)chk(pp.x,pp.z,12);
+  const gap=inJam?5.2:6,ohl=o.hl||2.3;const chk=(x,z,rad,qh)=>{const g=gap+ohl+(qh||2.3)-4.6,dx=x-o.x,dz=z-o.z,f=dx*fx+dz*fz,l=Math.abs(dx*fz-dz*fx);if(f>0&&f<rad+g-gap&&l<2.6)want=Math.min(want,Math.max(0,(f-g)*0.8))};
+  chk(P.x,P.z,18);for(const q of NPC)if(q!==o&&!q.chasing&&!q.idle)chk(q.x,q.z,14,q.hl);if(CHASE)chk(CHASE.x,CHASE.z,16);for(const pp of POSTS)if(!pp.busy)chk(pp.x,pp.z,12);
   for(const q of PED)if(q.mode==='cross'||q.mode==='wait'&&q.wt>0&&false)chk(q.x,q.z,16);
   if(o.stop>0){o.stop-=dt;want=0}
+  // buses pull up for passengers now and then, mid-block
+  if(o.bus&&!inJam){o.busT-=dt;if(o.busT<=0){o.busT=35+rnd()*50;if(o.len>60&&o.t>o.len*0.3&&o.t<o.len*0.7)o.stop=5+rnd()*4}}
   want=npcSignal(o,want);
   o.v+=Math.max(-9*dt,Math.min(3*dt,want-o.v));
   const tl=o.m.userData.tail;if(tl)tl.material=(want<o.v-0.3||o.v<0.5)?CM.tailBrake:CM.tail;
@@ -1176,24 +1187,25 @@ function stepNPC(o,dt){
   while(o.t>=o.len&&guard++<5){
     o.t-=o.len;const a=o.a,b=o.b;
     const dx=(NX[b]-NX[a])/o.len,dz=(NZ[b]-NZ[a])/o.len;
-    let next=o.nx&&ADJ[b].includes(o.nx)?o.nx:npcPick(a,b);
+    let next=o.nx&&ADJ[b].includes(o.nx)?o.nx:npcPick(a,b,o.bus?1:2);
     if(!next){spawnNPC(o);return}
-    o.a=b;o.b=next[0];o.len=next[2]||1;o.cls=next[1];o.nx=npcPick(o.a,o.b);o.left=npcIsLeft(o.a,o.b,o.nx);
+    o.a=b;o.b=next[0];o.len=next[2]||1;o.cls=next[1];o.nx=npcPick(o.a,o.b,o.bus?1:2);o.left=npcIsLeft(o.a,o.b,o.nx);
   }
   const p=npcPos(o);const k=Math.min(1,dt*6);
   o.x+=(p[0]-o.x)*k;o.z+=(p[1]-o.z)*k;
   let dh=p[2]-o.h;while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;o.h+=dh*Math.min(1,dt*5);
   o.m.position.set(o.x,0,o.z);o.m.rotation.y=o.h;
-  for(const w of o.m.userData.wheels)w.rotation.x+=o.v*dt/0.34;
+  for(const w of o.m.userData.wheels)w.rotation.x+=o.v*dt/(o.wr||0.34);
   if(o.jamCar){const z=o.zone;if(!z||Math.hypot(o.x-z.x,o.z-z.z)>z.r+35||Math.hypot(o.x-P.x,o.z-P.z)>700)spawnJamCar(o)}
   else if(Math.hypot(o.x-P.x,o.z-P.z)>800)spawnNPC(o);
 }
 function collideNPC(){
   let hit=0;
-  for(const o of NPC){if(o.chasing||o.idle)continue;const dx=P.x-o.x,dz=P.z-o.z,d=Math.hypot(dx,dz),R=3.0;
+  for(const o of NPC){if(o.chasing||o.idle)continue;const fx=Math.sin(o.h),fz=Math.cos(o.h),R=o.bus?2.7:3.0;
+    for(const k of(o.bus?[-4.2,-1.4,1.4,4.2]:[0])){const dx=P.x-o.x-fx*k,dz=P.z-o.z-fz*k,d=Math.hypot(dx,dz);
     if(d<R&&d>0.01){const nx=dx/d,nz=dz/d;P.x+=nx*(R-d);P.z+=nz*(R-d);
-      const ofx=Math.sin(o.h)*o.v,ofz=Math.cos(o.h)*o.v;const rv=(P.vx-ofx)*nx+(P.vz-ofz)*nz;
-      if(rv<0){P.vx-=rv*nx*1.3;P.vz-=rv*nz*1.3;hit=Math.max(hit,-rv)}o.stop=2.5;o.v*=0.3}}
+      const ofx=fx*o.v,ofz=fz*o.v;const rv=(P.vx-ofx)*nx+(P.vz-ofz)*nz;
+      if(rv<0){P.vx-=rv*nx*1.3;P.vz-=rv*nz*1.3;hit=Math.max(hit,-rv)}o.stop=2.5;o.v*=0.3}}}
   return hit;
 }
 
@@ -1329,6 +1341,7 @@ function setNight(v){
   for(const c of[hemi.color,hemi.groundColor,sun.color,scene.fog.color])c.convertSRGBToLinear();
   CM.head.emissiveIntensity=v?2.2:0.04;CM.lens.emissiveIntensity=v?2.2:0.04;CM.tail.emissiveIntensity=v?0.9:0.25;
   for(const m of envMats){m.envMap=v?envNight:envDay;if(m.isMeshPhysicalMaterial)m.envMapIntensity=v?0.5:(m.userData.envI||1);m.needsUpdate=true}
+  busNight(v);
 }
 
 // ---------------- audio ----------------
@@ -1564,7 +1577,7 @@ function drawBig(){
     for(const o of NPC){if(!o.police||o.chasing||!inV(o.x,o.z,10))continue;const X=toX(o.x),Y=toY(o.z);c.fillStyle='#3f7bff';c.strokeStyle='#fff';c.lineWidth=1.5;c.beginPath();c.arc(X,Y,5,0,7);c.fill();c.stroke()}
     if(CHASE){const X=toX(CHASE.x),Y=toY(CHASE.z);c.fillStyle=ph?'#ff2a1a':'#2f6bff';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X,Y,7,0,7);c.fill();c.stroke()}}
   if(ML.cars)for(const o of NPC){if(o.police||o.chasing||o.idle||!inV(o.x,o.z,10))continue;const X=toX(o.x),Y=toY(o.z);
-    if(s>1.3){const q=Math.max(s,2.2);c.save();c.translate(X,Y);c.rotate(-o.h);c.fillStyle='#e9eef2';c.strokeStyle='#0b1020';c.lineWidth=1.2;c.fillRect(-0.9*q,-2.2*q,1.8*q,4.4*q);c.strokeRect(-0.9*q,-2.2*q,1.8*q,4.4*q);c.fillStyle='#ff4a3a';c.fillRect(-0.8*q,-2.2*q,1.6*q,0.4*q);c.restore()}
+    if(s>1.3){const q=Math.max(s,2.2);c.save();c.translate(X,Y);c.rotate(-o.h);const bw=o.bus?1.25:0.9,bl=o.bus?6:2.2;c.fillStyle=o.bus?'#86c43d':'#e9eef2';c.strokeStyle='#0b1020';c.lineWidth=1.2;c.fillRect(-bw*q,-bl*q,2*bw*q,2*bl*q);c.strokeRect(-bw*q,-bl*q,2*bw*q,2*bl*q);c.fillStyle='#ff4a3a';c.fillRect(-0.8*q,-2.2*q,1.6*q,0.4*q);c.restore()}
     else{c.fillStyle='#e9eef2';c.strokeStyle='#0b1020';c.lineWidth=1.5;c.beginPath();c.arc(X,Y,s>0.5?4:3,0,7);c.fill();c.stroke()}}
   // traffic lights with their current colour
   if(ML.sig){
@@ -1731,16 +1744,16 @@ function updateCamera(dt,snap){
     if(Math.abs(camera.fov-76)>0.2){camera.fov+=(76-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}return}
   camera.up.set(0,1,0);
   {
-    const back=camMode===0?7.5:13,up=camMode===0?3.0:6.5;
+    const back=camMode===0?5.6:13,up=camMode===0?2.15:6.5;
     const vd=Math.hypot(P.vx,P.vz)>2&&P.fwd<-1?-1:1;
-    tp=new THREE.Vector3(P.x-fx*back*vd,up,P.z-fz*back*vd);tl=new THREE.Vector3(P.x+fx*3*vd,1.1,P.z+fz*3*vd);
+    tp=new THREE.Vector3(P.x-fx*back*vd,up,P.z-fz*back*vd);tl=new THREE.Vector3(P.x+fx*(camMode===0?5:3)*vd,camMode===0?0.95:1.1,P.z+fz*(camMode===0?5:3)*vd);
     const k=snap?1:Math.min(1,dt*5);camPos.lerp(tp,k);camLook.lerp(tl,Math.min(1,dt*10));
     if(snap)camLook.copy(tl);
   }
   camera.position.copy(camPos);
   if(P.shake>0){camera.position.x+=(rnd()-0.5)*P.shake*0.6;camera.position.y+=(rnd()-0.5)*P.shake*0.4;P.shake=Math.max(0,P.shake-dt*2.5)}
   camera.lookAt(camLook);
-  const tf=camMode===2?70:62+Math.min(14,Math.abs(P.fwd)*0.25)+(P.boost?6:0);
+  const tf=camMode===2?70:(camMode===0?56:62)+Math.min(14,Math.abs(P.fwd)*0.25)+(P.boost?6:0);
   if(Math.abs(camera.fov-tf)>0.2){camera.fov+=(tf-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
 }
 
