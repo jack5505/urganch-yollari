@@ -3761,16 +3761,16 @@ function updateCamera(dt,snap){
     if(Math.abs(camera.fov-76)>0.2){camera.fov+=(76-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}return}
   camera.up.set(0,1,0);
   {
-    const back=camMode===0?5.6:13,up=camMode===0?2.15:6.5;
+    const back=camMode===0?4.4:11,up=camMode===0?1.7:5.5;
     const vd=Math.hypot(P.vx,P.vz)>2&&P.fwd<-1?-1:1;
-    tp=new THREE.Vector3(P.x-fx*back*vd,up,P.z-fz*back*vd);tl=new THREE.Vector3(P.x+fx*(camMode===0?5:3)*vd,camMode===0?0.95:1.1,P.z+fz*(camMode===0?5:3)*vd);
+    tp=new THREE.Vector3(P.x-fx*back*vd,up,P.z-fz*back*vd);tl=new THREE.Vector3(P.x+fx*(camMode===0?4.5:3)*vd,camMode===0?0.85:1.1,P.z+fz*(camMode===0?4.5:3)*vd);
     const k=snap?1:Math.min(1,dt*5);camPos.lerp(tp,k);camLook.lerp(tl,Math.min(1,dt*10));
     if(snap)camLook.copy(tl);
   }
   camera.position.copy(camPos);
   if(P.shake>0){camera.position.x+=(rnd()-0.5)*P.shake*0.6;camera.position.y+=(rnd()-0.5)*P.shake*0.4;P.shake=Math.max(0,P.shake-dt*2.5)}
   camera.lookAt(camLook);
-  const tf=camMode===2?70:(camMode===0?56:62)+Math.min(14,Math.abs(P.fwd)*0.25)+(P.boost?6:0);
+  const tf=camMode===2?70:(camMode===0?52:60)+Math.min(14,Math.abs(P.fwd)*0.25)+(P.boost?6:0);
   if(Math.abs(camera.fov-tf)>0.2){camera.fov+=(tf-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
 }
 
