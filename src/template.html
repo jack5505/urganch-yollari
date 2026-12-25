@@ -195,6 +195,8 @@ body.touch .mlayers::-webkit-scrollbar{display:none}
 body.touch .mlayers button{flex:none;white-space:nowrap}
 body.touch .ovhead{gap:6px;padding:8px}
 body.touch .ovhead button{padding:6px 8px;font-size:12px}
+body.touch.incab #dash{display:none}
+@media (orientation:landscape){html body.touch.incab #radarWarn{left:calc(16px + env(safe-area-inset-left,0px));right:auto;transform:none;bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.toast{animation:none}#flash{transition:none}}
 @media (max-width:1500px){#tools kbd{display:none}#tools button{padding:8px 9px}}
 
