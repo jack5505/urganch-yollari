@@ -20,7 +20,7 @@ const JT={
   vip:  {name:'VIP',       tag:'★ VIP',     mul:2.2, xp:1.6, lvl:6, w:1, note:'Только на машине с тарифом от ×1.2. Любое замечание снимает вдвое больше звёзд'},
 };
 const UNLOCKS={2:['Срочные заказы','Хэтчбек Uchqun'],3:['Заказы с багажом','Седан Turon'],4:['Бережные заказы'],5:['Бизнес-седан Sardor'],6:['VIP-заказы','Внедорожник Bahodir']};
-const CAR_LVL={uchqun:2,lazur:1,turon:3,sardor:5,bahodir:6};
+const CAR_LVL={matiz:1,uchqun:2,lazur:1,turon:3,sardor:5,bahodir:6};
 function pickJobType(){
   const L=lvl(),pool=[];
   for(const k in JT){const t=JT[k];if(t.lvl>L)continue;if(t.night&&!night)continue;if(k==='night')continue;

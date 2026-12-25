@@ -74,6 +74,8 @@ const CARS=[
  {id:'bahodir',name:'Bahodir',kind:'Внедорожник',price:3500000,vmax:230,acc:8.2,grip:9.5,len:4.9,wid:2.05,hgt:2.0,mult:1.6,offroad:true,
   f:{yb:0.38,r:0.42,ar:0.48,xf:1.5,xr:-1.42,nose:1.05,hood:1.15,belt:1.3,xa:1.05,xrf:0.72,roof:1.98,xrr:-2.15,xc:-2.32,xb:-0.55,rear:1.3,cr:0.14}},
 ];
+// Matiz: the little Daewoo every Uzbek town runs on; the Spark's procedural profile stands in when the model is off
+CARS.unshift(Object.assign({},CARS[0],{id:'matiz',name:'Matiz',kind:'Малолитражка',price:250000,vmax:140,acc:4.0,grip:8.5,len:3.5,wid:1.5,hgt:1.5,mult:1.0}));
 const CAR_BY=id=>CARS.find(c=>c.id===id);
 const MIKRO={id:'mikro',name:'Mikro',len:3.5,wid:1.42,hgt:1.9,
   f:{yb:0.2,r:0.27,ar:0.33,xf:1.15,xr:-1.08,nose:0.72,hood:0.8,belt:0.92,xa:1.42,xrf:1.12,roof:1.9,xrr:-1.45,xc:-1.52,xb:0.25,rear:0.92}};
@@ -1136,7 +1138,7 @@ function collideBuildings(){
 // ---------------- traffic ----------------
 const NPC=[];const NPC_N=Q.npc,POLICE_N=Q.police;
 // street mix: lots of compact sedans and small hatches, some minivans, few big sedans/SUVs
-const npcSpecs='uchqun uchqun uchqun uchqun lazur lazur lazur lazur lazur turon turon sardor sardor bahodir'.split(' ').map(CAR_BY);
+const npcSpecs='matiz matiz matiz matiz uchqun uchqun uchqun lazur lazur lazur lazur lazur turon turon sardor sardor bahodir'.split(' ').map(CAR_BY);
 const npcCols=['#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e2e1dc','#ecebe6','#c9cdd0','#b9bec2','#1d2226','#55595e','#2f4f7c','#d9cfb8','#8c1f28','#5b6b4a'];
 function spawnNPC(o){
   // city buses: a few per quality level, only on the main roads
@@ -1347,7 +1349,7 @@ function setNight(v){
 // ---------------- audio ----------------
 // Engine: harmonic-rich periodic wave (firing frequency from rpm) + sub rumble + filtered intake noise, soft drive, all into a compressor.
 let AC=null,eng=null,hornN=null,MASTER=null,SFX=null,NOISE=null,amb=null;
-const ENGINE_TONE={bahodir:{cyl:8,cut:1.3,sub:0.9,grit:0.55,vol:1.25},turon:{cyl:4,cut:1.05,sub:0.6,grit:0.4,vol:1},uchqun:{cyl:4,cut:0.9,sub:0.5,grit:0.6,vol:0.9},lazur:{cyl:4,cut:1,sub:0.55,grit:0.5,vol:1},sardor:{cyl:4,cut:1.15,sub:0.6,grit:0.35,vol:1},tuya:{cyl:4,cut:0.75,sub:0.8,grit:0.7,vol:1.1},bars:{cyl:6,cut:1.35,sub:0.45,grit:0.4,vol:1.05}};
+const ENGINE_TONE={matiz:{cyl:3,cut:0.85,sub:0.45,grit:0.65,vol:0.85},bahodir:{cyl:8,cut:1.3,sub:0.9,grit:0.55,vol:1.25},turon:{cyl:4,cut:1.05,sub:0.6,grit:0.4,vol:1},uchqun:{cyl:4,cut:0.9,sub:0.5,grit:0.6,vol:0.9},lazur:{cyl:4,cut:1,sub:0.55,grit:0.5,vol:1},sardor:{cyl:4,cut:1.15,sub:0.6,grit:0.35,vol:1},tuya:{cyl:4,cut:0.75,sub:0.8,grit:0.7,vol:1.1},bars:{cyl:6,cut:1.35,sub:0.45,grit:0.4,vol:1.05}};
 function noiseBuf(sec,brown){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);let last=0;
   for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){last=(last+0.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b}
 function loopNoise(buf){const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*buf.duration);return s}
@@ -1753,7 +1755,7 @@ function updateCamera(dt,snap){
   camera.position.copy(camPos);
   if(P.shake>0){camera.position.x+=(rnd()-0.5)*P.shake*0.6;camera.position.y+=(rnd()-0.5)*P.shake*0.4;P.shake=Math.max(0,P.shake-dt*2.5)}
   camera.lookAt(camLook);
-  const tf=camMode===2?70:(camMode===0?52:60)+Math.min(14,Math.abs(P.fwd)*0.25)+(P.boost?6:0);
+  const tf=camMode===2?70:(camMode===0?52:60);
   if(Math.abs(camera.fov-tf)>0.2){camera.fov+=(tf-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
 }
 

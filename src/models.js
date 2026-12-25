@@ -4,6 +4,15 @@
 // by the model pipeline: groups `body`, `seats`, `w_a`..`w_d` (one per wheel), geometry baked in
 // car space, meshopt-compressed. Here each file is turned into shared per-role geometries once.
 const MODEL_SRC={
+  matiz:{hi:'models/matiz_hi.glb',lo:'models/matiz_lo.glb',flip:true,
+    credit:'«Daewoo Matiz» — nyranarod, Sketchfab Standard',
+    roles:{Car_Paint:'paint',black:'trim',Car_windshield_glass:'glass',Car_windshield_glass_rearlights:'tail',rear_light_glass:'tail',rear_lamp:'tail',rear_brake_light:'tail',
+      rear_turn_signals:'amber',turn_signals:'amber',front_turn_signals:'amber',Chrome:'chrome',Car_antichrome:'chrome',mirrors:'chrome',material_15:'chrome',
+      Material:'lens',body:'trim','body.7':'trim','chassis.001':'trim',material:'tail',Car_plastic_dark:'trim','Material.011':'trim',
+      fail:'cabin',material_30:'cabin',material_32:'trim',Leather_base:'cabin',interior_carbon:'cabin',material_35:'trim',material_36:'trim'},
+    wheelRoles:{wheelrim:'rim',tire:'tire',Brake_disck_coroded:'trim','Brake_disck_coroded.001':'trim','Brake_disck_coroded.002':'trim','Brake_disck_coroded.003':'trim',
+      brake_disc1:'trim','brake_disc1.001':'trim','brake_disc1.002':'trim','brake_disc1.003':'trim'},
+    plateF:0.36,plateR:0.62},
   lazur:{hi:'models/cobalt_hi.glb',lo:'models/cobalt_lo.glb',flip:true,
     credit:'«Chevrolet Cobalt LTZ 2014» — Q.SARDOR, CC-BY-4.0',
     // glTF material name -> role
