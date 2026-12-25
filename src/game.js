@@ -71,6 +71,8 @@ const CARS=[
  {id:'sardor',name:'Sardor',kind:'Бизнес-седан',price:1600000,vmax:210,acc:7.0,grip:11,len:4.92,wid:1.86,hgt:1.47,mult:1.4,
   f:{yb:0.18,r:0.34,ar:0.39,xf:1.55,xr:-1.28,nose:0.68,hood:0.76,belt:0.96,xa:1.04,xrf:0.06,roof:1.47,xrr:-0.98,xc:-1.92,xb:-0.34,rear:0.99},
   look:{head:[-0.11,-0.02,0,7,0.25],amber:[-0.12,-0.1,0,1],grille:[['n',-0.12,-0.04,8,99,'trim'],['b',0.06,0.32,5,99,'trim']],tail:[[-0.2,-0.07,0,6,'tail']],bar:'both',bowls:[[0.74,-0.065,0.03],[0.86,-0.065,0.03],[0.98,-0.065,0.03]]}},
+ {id:'bahodir',name:'Bahodir',kind:'Внедорожник',price:3500000,vmax:230,acc:8.2,grip:9.5,len:4.9,wid:2.05,hgt:2.0,mult:1.6,offroad:true,
+  f:{yb:0.38,r:0.42,ar:0.48,xf:1.5,xr:-1.42,nose:1.05,hood:1.15,belt:1.3,xa:1.05,xrf:0.72,roof:1.98,xrr:-2.15,xc:-2.32,xb:-0.55,rear:1.3,cr:0.14}},
 ];
 const CAR_BY=id=>CARS.find(c=>c.id===id);
 const MIKRO={id:'mikro',name:'Mikro',len:3.5,wid:1.42,hgt:1.9,
@@ -1131,7 +1133,7 @@ function collideBuildings(){
 // ---------------- traffic ----------------
 const NPC=[];const NPC_N=Q.npc,POLICE_N=Q.police;
 // street mix: lots of compact sedans and small hatches, some minivans, few big sedans/SUVs
-const npcSpecs='uchqun uchqun uchqun uchqun lazur lazur lazur lazur lazur turon turon sardor sardor'.split(' ').map(CAR_BY);
+const npcSpecs='uchqun uchqun uchqun uchqun lazur lazur lazur lazur lazur turon turon sardor sardor bahodir'.split(' ').map(CAR_BY);
 const npcCols=['#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e2e1dc','#ecebe6','#c9cdd0','#b9bec2','#1d2226','#55595e','#2f4f7c','#d9cfb8','#8c1f28','#5b6b4a'];
 function spawnNPC(o){
   let a=-1;
@@ -1332,7 +1334,7 @@ function setNight(v){
 // ---------------- audio ----------------
 // Engine: harmonic-rich periodic wave (firing frequency from rpm) + sub rumble + filtered intake noise, soft drive, all into a compressor.
 let AC=null,eng=null,hornN=null,MASTER=null,SFX=null,NOISE=null,amb=null;
-const ENGINE_TONE={turon:{cyl:4,cut:1.05,sub:0.6,grit:0.4,vol:1},uchqun:{cyl:4,cut:0.9,sub:0.5,grit:0.6,vol:0.9},lazur:{cyl:4,cut:1,sub:0.55,grit:0.5,vol:1},sardor:{cyl:4,cut:1.15,sub:0.6,grit:0.35,vol:1},tuya:{cyl:4,cut:0.75,sub:0.8,grit:0.7,vol:1.1},bars:{cyl:6,cut:1.35,sub:0.45,grit:0.4,vol:1.05}};
+const ENGINE_TONE={bahodir:{cyl:8,cut:1.3,sub:0.9,grit:0.55,vol:1.25},turon:{cyl:4,cut:1.05,sub:0.6,grit:0.4,vol:1},uchqun:{cyl:4,cut:0.9,sub:0.5,grit:0.6,vol:0.9},lazur:{cyl:4,cut:1,sub:0.55,grit:0.5,vol:1},sardor:{cyl:4,cut:1.15,sub:0.6,grit:0.35,vol:1},tuya:{cyl:4,cut:0.75,sub:0.8,grit:0.7,vol:1.1},bars:{cyl:6,cut:1.35,sub:0.45,grit:0.4,vol:1.05}};
 function noiseBuf(sec,brown){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);let last=0;
   for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){last=(last+0.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b}
 function loopNoise(buf){const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*buf.duration);return s}

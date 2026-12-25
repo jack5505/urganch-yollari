@@ -27,6 +27,11 @@ const MODEL_SRC={
       AR3DMat_Procedural_Realistic_Mirror:'chrome',blue:'trim',green:'trim'},
     wheelRoles:{Tire:'tire',material_21:'rim',Wheel_Brake_Disk:'rim',brakedisk:'trim',black:'trim',chrome:'chrome'},
     plateF:0.42,plateR:0.62},
+  bahodir:{hi:'models/g900_hi.glb',lo:'models/g900_lo.glb',flip:false,
+    credit:'«Brabus G900 Rocket Edition» — Black Snow, CC-BY-4.0',
+    roles:{"red_b": "accent", "door_red": "accent", "brabus_front_bumber_red": "accent", "G900_rocket_FB_red": "accent", "plastic3": "accent", "red_b.004": "accent", "material": "accent", "G900_rocket_urus_27__PAINT_2": "accent", "urus_27__PAINT_2": "accent", "vehicle_generic_smallspecmap__PAINT_2": "accent", "G900_rocket_red_int": "accent", "G-class_foglights": "accent", "Car_paint": "paint", "ExtWindows": "glass", "IntWindows": "glass", "IntWindows_tint": "glass", "IntWindows_front_tint": "glass", "G-class_glass.005": "glass", "G-class_glass": "clear", "lamp_alpha": "clear", "G-class_headlight": "lens", "G-class_lightled": "lens", "nlightsf20": "lens", "G-class_taillight_1": "tail", "G-class_chmsl": "tail", "AMG_silver": "chrome", "radiator_silver": "chrome", "material_31": "chrome", "exhausts_silver": "chrome", "Akrapovic": "chrome"},
+    wheelRoles:{G900_rocket_wheel_color:'rim','Scene_-_Root.002':'tire',G900_rocket_carbon_wheel:'trim',G900_rocket_wheel_red:'accent','amdb11_caliper.002':'accent','amdb11_brake.002':'trim'},
+    plateF:0.6,plateR:0.7},
   sardor:{hi:'models/malibu_hi.glb',lo:'models/malibu_lo.glb',flip:false,
     credit:'«2019 Chevrolet Malibu Premier» — Ddiaz Design, CC-BY-NC-SA-4.0',
     roles:{carpaint_mat:'paint',glass:'glass',glass_norm:'clear',chrome_mat:'chrome',chrome_light:'chrome',light_SQ:'lens',
@@ -36,6 +41,7 @@ const MODEL_SRC={
     plateF:0.49,plateR:0.82},
 };
 const MODELS={};
+CM.accent=stdM({color:0xc4141a,metalness:0.5,roughness:0.3},true); // red trim of the rocket edition
 CM.clear=(()=>{const m=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.02,clearcoat:1,transparent:true,opacity:0.12,depthWrite:false});if(envDay){m.envMap=envDay;m.envMapIntensity=1.2;m.userData.envI=1.2;envMats.push(m)}return m})();        // id -> {hi:prep, lo:prep}
 const useModels=GFX.q!=='low';
 function floatAttr(a){
@@ -79,6 +85,8 @@ function prepModel(gltf,sp,cfg){
   for(const g of all)g.applyMatrix4(T);
   const out={parts:{},wheels:[],top:(bb.max.y-bb.min.y)*s,roofY:(pb.max.y-bb.min.y)*s,wid:(pb.max.x-pb.min.x)*s};
   for(const k in body)out.parts[k]=mergeGeos(body[k]);
+  // how far the body sticks out front/back at plate height, so plates sit on the bumper surface
+  out.plateZ=(y,front)=>{let best=front?-1e9:1e9;for(const k in out.parts){const pa=out.parts[k].attributes.position;for(let i=0;i<pa.count;i++){if(Math.abs(pa.getX(i))>0.28||Math.abs(pa.getY(i)-y)>0.07)continue;const z=pa.getZ(i);if(front?z>best:z<best)best=z}}return Math.abs(best)<1e8?best:(front?sp.len/2:-sp.len/2)};
   // body half-width along the car at door height (police stripe follows it)
   {const NB=48,hw=new Float32Array(NB),pa=out.parts.paint&&out.parts.paint.attributes.position;out.stripeY=sp.f.r+sp.f.ar+0.06;
    if(pa)for(let i=0;i<pa.count;i++){const y=pa.getY(i);if(y<out.stripeY-0.05||y>out.stripeY+0.2)continue;const b=Math.min(NB-1,Math.max(0,Math.floor((pa.getZ(i)/sp.len+0.5)*NB)));hw[b]=Math.max(hw[b],Math.abs(pa.getX(i)))}
@@ -108,8 +116,8 @@ function buildModelCar(sp,color,opts,M){
   }
   const blob=new THREE.Mesh(new THREE.PlaneGeometry(sp.wid+0.9,sp.len+0.9),blobM);blob.rotation.x=-Math.PI/2;blob.position.y=0.11;blob.renderOrder=1;g.add(blob);
   const pm=new THREE.MeshStandardMaterial({map:plateTex(),roughness:0.5,metalness:0.1});
-  const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.115),pm);pf.position.set(0,cfg.plateF,sp.len/2+0.01);g.add(pf);
-  const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.115),pm);pr.position.set(0,cfg.plateR,-sp.len/2-0.01);pr.rotation.y=Math.PI;g.add(pr);
+  const pf=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.115),pm);pf.position.set(0,cfg.plateF,(M.pfz??(M.pfz=M.plateZ(cfg.plateF,true)))+0.012);g.add(pf);
+  const pr=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.115),pm);pr.position.set(0,cfg.plateR,(M.prz??(M.prz=M.plateZ(cfg.plateR,false)))-0.012);pr.rotation.y=Math.PI;g.add(pr);
   if(opts.sign){
     const sm=[new THREE.MeshBasicMaterial({color:0xf3c623}),new THREE.MeshBasicMaterial({color:0xf3c623}),new THREE.MeshBasicMaterial({color:0xf3c623}),darkM,new THREE.MeshBasicMaterial({map:signTex}),new THREE.MeshBasicMaterial({map:signTex})];
     const sg=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.2,0.14),sm);sg.position.set(0,M.roofY+0.1,(sp.f.xrf+sp.f.xrr)/2);g.add(sg);g.userData.sign=sg;
