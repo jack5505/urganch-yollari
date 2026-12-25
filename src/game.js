@@ -28,9 +28,6 @@ const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' сум';
 // and a long low business sedan. look: lamp/grille layout for carGeometry (offsets in metres from
 // the nose / bumper / rear-deck lines, q = quad column counted from the body edge).
 const CARS=[
- {id:'mitti',name:'Mitti',kind:'Мини-хэтчбек',price:0,vmax:145,acc:4.1,grip:8.5,len:3.5,wid:1.5,hgt:1.5,mult:1,
-  f:{yb:0.2,r:0.28,ar:0.33,xf:1.12,xr:-1.2,nose:0.7,hood:0.78,belt:0.93,xa:0.82,xrf:0.02,roof:1.5,xrr:-1.5,xc:-1.66,xb:-0.26,rear:0.87,cr:0.42},
-  look:{head:[-0.21,0.03,1,6,0.12],amber:[-0.06,0.0,0,0],grille:[['n',-0.15,-0.06,8,99,'trim'],['b',0.05,0.2,8,99,'trim']],tail:[[-0.3,-0.06,0,3,'tail'],[-0.2,-0.12,4,4,'amber']],gtail:0.28,cap:true,emblem:false,bowls:[[0.9,-0.09,0.07]]}},
  {id:'uchqun',name:'Uchqun',kind:'Хэтчбек',price:350000,vmax:155,acc:4.6,grip:9,len:3.64,wid:1.6,hgt:1.52,mult:1.05,
   f:{yb:0.2,r:0.3,ar:0.35,xf:1.17,xr:-1.2,nose:0.72,hood:0.82,belt:0.96,xa:0.76,xrf:-0.04,roof:1.52,xrr:-1.42,xc:-1.64,xb:-0.22,rear:0.9,cr:0.36},
   look:{head:[9,9,99,99,2],grille:[],tail:[],emblem:false,plateF:0.4,decals:[
@@ -69,24 +66,24 @@ const CARS=[
     {ref:'r',sym:false,p:rectP(-0.3,0.73,0.3,0.87),m:'trim',off:0.004,sm:0},
     {ref:'r',p:rectP(0.62,0.42,0.76,0.46),m:'tail',off:0.006,sm:0},
   ]}},
+ {id:'turon',name:'Turon',kind:'Седан',price:900000,vmax:195,acc:6.2,grip:10.5,len:4.86,wid:1.86,hgt:1.47,mult:1.3,
+  f:{yb:0.18,r:0.33,ar:0.38,xf:1.52,xr:-1.25,nose:0.7,hood:0.78,belt:0.98,xa:1.0,xrf:0.06,roof:1.47,xrr:-0.98,xc:-1.88,xb:-0.34,rear:1.0}},
  {id:'sardor',name:'Sardor',kind:'Бизнес-седан',price:1600000,vmax:210,acc:7.0,grip:11,len:4.92,wid:1.86,hgt:1.47,mult:1.4,
   f:{yb:0.18,r:0.34,ar:0.39,xf:1.55,xr:-1.28,nose:0.68,hood:0.76,belt:0.96,xa:1.04,xrf:0.06,roof:1.47,xrr:-0.98,xc:-1.92,xb:-0.34,rear:0.99},
   look:{head:[-0.11,-0.02,0,7,0.25],amber:[-0.12,-0.1,0,1],grille:[['n',-0.12,-0.04,8,99,'trim'],['b',0.06,0.32,5,99,'trim']],tail:[[-0.2,-0.07,0,6,'tail']],bar:'both',bowls:[[0.74,-0.065,0.03],[0.86,-0.065,0.03],[0.98,-0.065,0.03]]}},
- {id:'tuya',name:'Tuya',kind:'Внедорожник',price:1200000,vmax:170,acc:5.6,grip:8,len:4.7,wid:1.95,hgt:1.85,mult:1.3,offroad:true,rails:true,
-  f:{yb:0.32,r:0.38,ar:0.45,xf:1.52,xr:-1.45,nose:0.92,hood:1.0,belt:1.15,xa:0.98,xrf:0.25,roof:1.85,xrr:-1.96,xc:-2.1,xb:-0.75,rear:1.15}},
- {id:'bars',name:'Bars GT',kind:'Купе',price:2200000,vmax:240,acc:9.0,grip:12,len:4.45,wid:1.92,hgt:1.25,mult:1.5,strip:true,
-  f:{yb:0.14,r:0.33,ar:0.37,xf:1.42,xr:-1.32,nose:0.5,hood:0.6,belt:0.84,xa:0.6,xrf:-0.32,roof:1.25,xrr:-1.25,xc:-1.8,xb:null,rear:0.86}},
 ];
 const CAR_BY=id=>CARS.find(c=>c.id===id);
 const MIKRO={id:'mikro',name:'Mikro',len:3.5,wid:1.42,hgt:1.9,
   f:{yb:0.2,r:0.27,ar:0.33,xf:1.15,xr:-1.08,nose:0.72,hood:0.8,belt:0.92,xa:1.42,xrf:1.12,roof:1.9,xrr:-1.45,xc:-1.52,xb:0.25,rear:0.92}};
 const COLORS=['#e6e4de','#c9cdd0','#1d2226','#2f6fc0','#23aeb0','#d47a4a','#8c1f28','#ecd19b'];
-const S={money:300000,owned:['lazur','mitti'],car:'lazur',color:{},trips:0,ratingSum:0,ratingN:0,fines:0,taxi:true,muted:false};
+const S={money:300000,owned:['lazur'],car:'lazur',color:{},trips:0,ratingSum:0,ratingN:0,fines:0,taxi:true,muted:false};
 try{const s=JSON.parse(localStorage.getItem('urganch-yollari-v1'));if(s&&typeof s==='object')Object.assign(S,s)}catch(e){}
 // saves from before the Uzbek line-up: old hatch -> Mitti, old sedan -> Lazur
-{const MAP={lochin:'mitti',jayhun:'lazur'},m=id=>MAP[id]||id;S.owned=[...new Set((S.owned||[]).map(m))];if(!S.owned.includes('mitti'))S.owned.unshift('mitti');S.car=m(S.car);
+{const MAP={lochin:'mitti',jayhun:'lazur'},m=id=>MAP[id]||id;S.owned=[...new Set((S.owned||[]).map(m))];S.car=m(S.car);
  // the sedan became the starting car: give it to everyone once and seat players who were still in the old default
  if(!S.startLazur){S.startLazur=1;if(!S.owned.includes('lazur'))S.owned.unshift('lazur');if(S.car==='mitti')S.car='lazur'}
+ // line-up of real models only: cars that left the garage are refunded
+ if(!S.lineup3){S.lineup3=1;const GONE={mitti:0,tuya:1200000,bars:2200000};for(const id in GONE)if(S.owned.includes(id)){S.money+=GONE[id];S.owned=S.owned.filter(x=>x!==id)}if(GONE[S.car]!==undefined)S.car='lazur';if(!S.owned.includes('lazur'))S.owned.unshift('lazur')}
  if(S.color)for(const k in MAP)if(S.color[k]){S.color[MAP[k]]=S.color[MAP[k]]||S.color[k];delete S.color[k]}}
 function save(){try{localStorage.setItem('urganch-yollari-v1',JSON.stringify(S))}catch(e){}}
 const spec=()=>CARS.find(c=>c.id===S.car)||CARS[0];
@@ -932,7 +929,7 @@ const POSTS=[];let CHASE=null,policeCd=0;
 const polTextTex=canvasTex(512,64,(x)=>{x.fillStyle='#1d4fa8';x.fillRect(0,0,512,64);x.fillStyle='#fff';x.font='bold 40px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('POLITSIYA',256,34)});
 polTextTex.wrapS=polTextTex.wrapT=THREE.ClampToEdgeWrapping;
 function dressPolice(g,sp){
-  const f=sp.f,G=carGeometry(sp),hz=sp.len/2,y0=f.r+f.ar+0.05,y1=Math.min(y0+0.13,f.belt-0.06);
+  const Mo=g.userData.M,f=sp.f,G=Mo?{hwB:(z)=>Mo.hwAt(z)}:carGeometry(sp),hz=sp.len/2,y0=Mo?Mo.stripeY:f.r+f.ar+0.05,y1=Mo?Mo.stripeY+0.12:Math.min(y0+0.13,f.belt-0.06),roofY=Mo?Mo.roofY-0.03:f.roof;
   const stripeM=new THREE.MeshLambertMaterial({color:0x1d4fa8});
   for(const sg of[-1,1]){
     const M=30,pos=[],z0=-hz+0.28,z1=hz-0.3;
@@ -944,10 +941,10 @@ function dressPolice(g,sp){
     txt.position.set(sg*(G.hwB(zt,(y0+y1)/2)+0.012),(y0+y1)/2,zt);txt.rotation.y=sg*Math.PI/2;g.add(txt);
   }
   const zr=(f.xrf+f.xrr)/2;
-  const base=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.07,0.26),new THREE.MeshLambertMaterial({color:0x222426}));base.position.set(0,f.roof+0.06,zr);g.add(base);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.07,0.26),new THREE.MeshLambertMaterial({color:0x222426}));base.position.set(0,roofY+0.06,zr);g.add(base);
   const red=new THREE.MeshBasicMaterial({color:0x550000,toneMapped:false}),blue=new THREE.MeshBasicMaterial({color:0x001a55,toneMapped:false});
-  const lb1=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.1,0.22),red);lb1.position.set(0.24,f.roof+0.13,zr);g.add(lb1);
-  const lb2=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.1,0.22),blue);lb2.position.set(-0.24,f.roof+0.13,zr);g.add(lb2);
+  const lb1=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.1,0.22),red);lb1.position.set(0.24,roofY+0.13,zr);g.add(lb1);
+  const lb2=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.1,0.22),blue);lb2.position.set(-0.24,roofY+0.13,zr);g.add(lb2);
   g.userData.lights=[red,blue];g.userData.police=true;
 }
 function flashLights(m,on,t){const L=m.userData.lights;if(!L)return;const ph=Math.floor(t*7)%2;
@@ -971,7 +968,7 @@ function buildPosts(){
     if(POSTS.some(p=>Math.hypot(p.x-c[0],p.z-c[1])<900))continue;
     if(SIG.some(s=>Math.hypot(s.x-c[0],s.z-c[1])<s.r+40)||radars.some(r=>Math.hypot(r.x-c[0],r.z-c[1])<150))continue;
     const ux=(c[2]-c[0])/L,uz=(c[3]-c[1])/L,w=c[4][0],o=w/2+1.1,px=c[0]-uz*o,pz=c[1]+ux*o;
-    const m=buildCar(CAR_BY('lazur'),'#f4f4f2',{shadow:true,procedural:true});dressPolice(m,CAR_BY('lazur'));m.position.set(px,0.12,pz);m.rotation.y=Math.atan2(ux,uz);scene.add(m);linearizeObj(m);
+    const m=buildCar(CAR_BY('lazur'),'#f4f4f2',{shadow:true});dressPolice(m,CAR_BY('lazur'));m.position.set(px,0.12,pz);m.rotation.y=Math.atan2(ux,uz);scene.add(m);linearizeObj(m);
     const off=buildOfficer();const ox=px-uz*1.4+ux*2.6,oz=pz+ux*1.4+uz*2.6;off.position.set(ox,0.12,oz);off.rotation.y=Math.atan2(uz,-ux);scene.add(off);linearizeObj(off);
     POSTS.push({x:px,z:pz,h:Math.atan2(ux,uz),m,off,busy:false,street:c[4][1]||''});
   }
@@ -1134,7 +1131,7 @@ function collideBuildings(){
 // ---------------- traffic ----------------
 const NPC=[];const NPC_N=Q.npc,POLICE_N=Q.police;
 // street mix: lots of compact sedans and small hatches, some minivans, few big sedans/SUVs
-const npcSpecs=[...'mitti mitti mitti uchqun uchqun uchqun lazur lazur lazur lazur lazur sardor tuya'.split(' ').map(CAR_BY),MIKRO,MIKRO];
+const npcSpecs='uchqun uchqun uchqun uchqun lazur lazur lazur lazur lazur turon turon sardor sardor'.split(' ').map(CAR_BY);
 const npcCols=['#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e2e1dc','#ecebe6','#c9cdd0','#b9bec2','#1d2226','#55595e','#2f4f7c','#d9cfb8','#8c1f28','#5b6b4a'];
 function spawnNPC(o){
   let a=-1;
@@ -1142,7 +1139,7 @@ function spawnNPC(o){
   if(JAM.length&&rnd()<0.6){const js=JAM.filter(j=>{const d=Math.hypot(j.x-P.x,j.z-P.z);return d<750&&d>60});if(js.length){const j=js[Math.floor(rnd()*js.length)];for(let t=0;t<40;t++){const n=majorNodes[Math.floor(rnd()*majorNodes.length)];if(jamNode[n]&&Math.hypot(NX[n]-j.x,NZ[n]-j.z)<j.r&&Math.hypot(NX[n]-P.x,NZ[n]-P.z)>60){a=n;break}}}}
   if(a<0)a=majorNodes[Math.floor(rnd()*majorNodes.length)];
   const opts=ADJ[a].filter(e=>e[1]<=2);const e=opts[Math.floor(rnd()*opts.length)]||ADJ[a][0];if(!e)return null;
-  if(!o){const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CAR_BY('lazur'):npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:Q.npcShadow,lite:true,procedural:pol}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp);scene.add(o.m);linearizeObj(o.m)}
+  if(!o){const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CAR_BY('lazur'):npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:Q.npcShadow,lite:true}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp);scene.add(o.m);linearizeObj(o.m)}
   Object.assign(o,{a,b:e[0],len:e[2],cls:e[1],t:0,v:6,stop:0});o.nx=npcPick(o.a,o.b);o.left=npcIsLeft(o.a,o.b,o.nx);
   const p=npcPos(o);o.x=p[0];o.z=p[1];o.h=p[2];
   return o;
@@ -1335,7 +1332,7 @@ function setNight(v){
 // ---------------- audio ----------------
 // Engine: harmonic-rich periodic wave (firing frequency from rpm) + sub rumble + filtered intake noise, soft drive, all into a compressor.
 let AC=null,eng=null,hornN=null,MASTER=null,SFX=null,NOISE=null,amb=null;
-const ENGINE_TONE={mitti:{cyl:3,cut:0.85,sub:0.45,grit:0.7,vol:0.85},uchqun:{cyl:4,cut:0.9,sub:0.5,grit:0.6,vol:0.9},lazur:{cyl:4,cut:1,sub:0.55,grit:0.5,vol:1},sardor:{cyl:4,cut:1.15,sub:0.6,grit:0.35,vol:1},tuya:{cyl:4,cut:0.75,sub:0.8,grit:0.7,vol:1.1},bars:{cyl:6,cut:1.35,sub:0.45,grit:0.4,vol:1.05}};
+const ENGINE_TONE={turon:{cyl:4,cut:1.05,sub:0.6,grit:0.4,vol:1},uchqun:{cyl:4,cut:0.9,sub:0.5,grit:0.6,vol:0.9},lazur:{cyl:4,cut:1,sub:0.55,grit:0.5,vol:1},sardor:{cyl:4,cut:1.15,sub:0.6,grit:0.35,vol:1},tuya:{cyl:4,cut:0.75,sub:0.8,grit:0.7,vol:1.1},bars:{cyl:6,cut:1.35,sub:0.45,grit:0.4,vol:1.05}};
 function noiseBuf(sec,brown){const b=AC.createBuffer(1,AC.sampleRate*sec,AC.sampleRate),d=b.getChannelData(0);let last=0;
   for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){last=(last+0.02*w)/1.02;d[i]=last*3.5}else d[i]=w}return b}
 function loopNoise(buf){const s=AC.createBufferSource();s.buffer=buf;s.loop=true;s.start(0,Math.random()*buf.duration);return s}

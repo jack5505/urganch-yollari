@@ -20,6 +20,13 @@ const MODEL_SRC={
       Chevrolet_Beat_2010_clearglass:'clear',Chevrolet_Beat_2010_mirror:'chrome',HEAD_LENS:'lens'},
     wheelRoles:{Chevrolet_Beat_2010_rim:'rim',Chevrolet_Beat_2010_tire:'tire',Chevrolet_Beat_2010_brakedisk:'trim'},
     plateF:0.4,plateR:0.64},
+  turon:{hi:'models/malibu13_hi.glb',lo:'models/malibu13_lo.glb',rotY:-Math.PI/2,
+    credit:'«Chevrolet Malibu 2013» — Q.SARDOR, Sketchfab Standard',
+    roles:{carpaint:'paint',black:'trim',chrome:'chrome',gold:'amber',clearglass:'clear',redglass:'tail',orangeglass:'amber',
+      'Glass.001':'glass',windowglass:'glass',white:'glass',darkglass:'glass',HEAD_COVER:'clear',HEAD_LENS:'lens',
+      AR3DMat_Procedural_Realistic_Mirror:'chrome',blue:'trim',green:'trim'},
+    wheelRoles:{Tire:'tire',material_21:'rim',Wheel_Brake_Disk:'rim',brakedisk:'trim',black:'trim',chrome:'chrome'},
+    plateF:0.42,plateR:0.62},
   sardor:{hi:'models/malibu_hi.glb',lo:'models/malibu_lo.glb',flip:false,
     credit:'«2019 Chevrolet Malibu Premier» — Ddiaz Design, CC-BY-NC-SA-4.0',
     roles:{carpaint_mat:'paint',glass:'glass',glass_norm:'clear',chrome_mat:'chrome',chrome_light:'chrome',light_SQ:'lens',
@@ -62,7 +69,7 @@ function prepModel(gltf,sp,cfg){
   });
   // normalise: face +z, length = sp.len, wheels on the ground, centred
   const all=[];for(const k in body)all.push(...body[k]);for(const w in wheels)for(const k in wheels[w])all.push(...wheels[w][k]);
-  const M=new THREE.Matrix4();if(cfg.flip)M.makeRotationY(Math.PI);
+  const M=new THREE.Matrix4();if(cfg.rotY!=null)M.makeRotationY(cfg.rotY);else if(cfg.flip)M.makeRotationY(Math.PI);
   for(const g of all)g.applyMatrix4(M);
   const bb=new THREE.Box3();for(const g of all){g.computeBoundingBox();bb.union(g.boundingBox)}
   // length from the painted body only (mirrors/antenna don't count)
@@ -72,6 +79,10 @@ function prepModel(gltf,sp,cfg){
   for(const g of all)g.applyMatrix4(T);
   const out={parts:{},wheels:[],top:(bb.max.y-bb.min.y)*s,roofY:(pb.max.y-bb.min.y)*s,wid:(pb.max.x-pb.min.x)*s};
   for(const k in body)out.parts[k]=mergeGeos(body[k]);
+  // body half-width along the car at door height (police stripe follows it)
+  {const NB=48,hw=new Float32Array(NB),pa=out.parts.paint&&out.parts.paint.attributes.position;out.stripeY=sp.f.r+sp.f.ar+0.06;
+   if(pa)for(let i=0;i<pa.count;i++){const y=pa.getY(i);if(y<out.stripeY-0.05||y>out.stripeY+0.2)continue;const b=Math.min(NB-1,Math.max(0,Math.floor((pa.getZ(i)/sp.len+0.5)*NB)));hw[b]=Math.max(hw[b],Math.abs(pa.getX(i)))}
+   out.hwAt=z=>{const b=Math.min(NB-1,Math.max(0,Math.floor((z/sp.len+0.5)*NB)));return hw[b]||sp.wid/2}}
   for(const w in wheels){
     const parts={},wb=new THREE.Box3();for(const k in wheels[w]){parts[k]=mergeGeos(wheels[w][k]);parts[k].computeBoundingBox();wb.union(parts[k].boundingBox)}
     const c=wb.getCenter(new THREE.Vector3());for(const k in parts)parts[k].translate(-c.x,-c.y,-c.z);
@@ -109,6 +120,6 @@ function buildModelCar(sp,color,opts,M){
     for(const k in W.parts){const m=new THREE.Mesh(W.parts[k],CM[k]||CM.trim);if(opts.shadow&&k==='tire')m.castShadow=true;w.add(m)}
     piv.add(w);g.add(piv);wheels.push(w);if(W.c.z>0)steer.push(piv);
   }
-  g.userData.wheels=wheels;g.userData.steer=steer;g.userData.bodyM=paint;g.userData.model=true;
+  g.userData.wheels=wheels;g.userData.steer=steer;g.userData.bodyM=paint;g.userData.model=true;g.userData.M=M;
   return g;
 }

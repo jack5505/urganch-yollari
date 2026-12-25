@@ -25,13 +25,13 @@ for(const n of meshNodes){
     if(noSeats&&cfg.seatMats.includes(mn))continue;
     const pc=p.clone();for(const [re,nm] of nodeMats)if(re.test(n.getName())){pc.setMaterial(renamed[nm]||(renamed[nm]=doc.createMaterial(nm)));break}
     const mesh=doc.createMesh(n.getName()).addPrimitive(pc);transformMesh(mesh,M);
-    const kind=cfg.wheelMats.includes(mn)?'wheel':cfg.seatMats.includes(mn)?'seats':'body';
+    const kind=(cfg.wheelMats.includes(mn)||(cfg.wheelNodes&&new RegExp(cfg.wheelNodes).test(n.getName())))?'wheel':cfg.seatMats.includes(mn)?'seats':'body';
     pending.push({mesh,kind,name:n.getName()});
   }
   n.setMesh(null);
 }
-let zMin=1e9,zMax=-1e9;for(const it of pending){const b=getBounds(doc.createNode('tmp').setMesh(it.mesh));zMin=Math.min(zMin,b.min[2]);zMax=Math.max(zMax,b.max[2])}const czMid=(zMin+zMax)/2;
-const corner=(x,z)=>'w_'+(x>0?(z>czMid?'a':'b'):(z>czMid?'c':'d'));
+let zMin=1e9,zMax=-1e9,xMin=1e9,xMax=-1e9;for(const it of pending){if(it.kind!=='wheel')continue;const b=getBounds(doc.createNode('tmp').setMesh(it.mesh));zMin=Math.min(zMin,b.min[2]);zMax=Math.max(zMax,b.max[2]);xMin=Math.min(xMin,b.min[0]);xMax=Math.max(xMax,b.max[0])}const czMid=(zMin+zMax)/2,cxMid=(xMin+xMax)/2;
+const corner=cfg.lenAxis==='x'?(x,z)=>'w_'+(z>czMid?(x>cxMid?'a':'b'):(x>cxMid?'c':'d')):(x,z)=>'w_'+(x>cxMid?(z>czMid?'a':'b'):(z>czMid?'c':'d'));
 const extra=[];
 for(const it of pending){if(it.kind!=='wheel')continue;
   const p=it.mesh.listPrimitives()[0],pos=p.getAttribute('POSITION');let idx=p.getIndices();
@@ -52,6 +52,8 @@ for(const it of pending){if(it.skip)continue;
 }
 for(const c of scene.listChildren())scene.removeChild(c);
 for(const k in groups)scene.addChild(groups[k]);
+// keep only positions: uv/normal seams block welding and the game ignores textures (normals are rebuilt later)
+for(const m of root.listMeshes())for(const p of m.listPrimitives())for(const sem of p.listSemantics())if(sem!=='POSITION')p.setAttribute(sem,null);
 await doc.transform(prune(),dedup(),join({keepNamed:false}),weld({tolerance:0.0001}),
   simplify({simplifier:MeshoptSimplifier,ratio,error:err,lockBorder:false}),
   (d)=>{const wr=cfg.wheelRatio||0;if(!wr)return;for(const k in groups)if(k.startsWith('w_'))groups[k].traverse(x=>{const m=x.getMesh();if(m)for(const p of m.listPrimitives()){
