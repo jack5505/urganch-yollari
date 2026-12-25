@@ -1,0 +1,8 @@
+h=open('../index.html',encoding='utf-8').read()
+h=h.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>','<script src="../vendor/three.min.js"></script>')
+pre='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><script>window.__log=[];window.onerror=function(m,s,l,c,e){__log.push("ERR "+m+" @"+l+":"+c)};var _ce=console.error;console.error=function(){__log.push("CE "+[].join.call(arguments," "));};console.warn=function(){__log.push("CW "+[].join.call(arguments," "))};window.requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},16)};</script></head><body>'
+h=h.replace("powerPreference:'high-performance'","powerPreference:'high-performance',preserveDrawingBuffer:true")
+h=h.replace('function updateCamera(dt,snap){','function updateCamera(dt,snap){if(window.__co){var _f=[Math.sin(P.h),Math.cos(P.h)],_r=[-_f[1],_f[0]];camera.position.set(P.x+_r[0]*window.__co[0]+_f[0]*window.__co[2],window.__co[1],P.z+_r[1]*window.__co[0]+_f[1]*window.__co[2]);camera.lookAt(P.x,window.__co[3],P.z);return}')
+h=h.replace('let camMode=0;','let camMode=0;window.__dbg=()=>({NPC,placeOnRoad,JAM,POSTS,CH:()=>CHASE,AC:()=>AC,sigTime:()=>sigTime,radars,ZEB,SIG,sigHeads,PED,P,setNight,S,spawnCar,CARS,MIKRO,buildCar,scene,linearizeObj,setCar:id=>{S.car=id;spawnCar()}});')
+h=h.replace('function boot(){\n  buildWorld();','function boot(){var _t0=performance.now();\n  buildWorld();__log.push("BOOTMS world "+Math.round(performance.now()-_t0));')
+open('test.html','w',encoding='utf-8').write(pre+h+'</body></html>')

@@ -1,0 +1,7 @@
+.DS_Store
+osm/
+test/test.html
+test/*.png
+test/shot/shot
+vendor/
+__pycache__/

@@ -1,0 +1,347 @@
+<title>Urganch Yo'llari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+/* Layout: full-bleed 3D canvas; HUD pinned to the four corners in Khiva-majolica glass panels */
+:root{
+  --ink:#0c191e; --glass:rgba(9,24,30,.80); --line:rgba(110,205,200,.25);
+  --tile:#23aeb0; --cobalt:#2f6fc0; --sand:#ecd19b; --brick:#d47a4a;
+  --paper:#f4ecdc; --muted:#a2b6b4; --danger:#e5553f; --ok:#63d08d;
+  --fd:'Unbounded',system-ui,sans-serif; --fb:'Manrope',system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--paper);font-family:var(--fb);overflow:hidden;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#game{position:fixed;inset:0}
+#garage .gbox{touch-action:pan-y}
+#game canvas{display:block}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+button{font-family:var(--fb);color:var(--paper);cursor:pointer}
+button:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+
+/* top-left: wallet */
+#wallet{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));
+  padding:10px 14px;display:grid;gap:2px;min-width:170px}
+#wallet .brand{font-family:var(--fd);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tile)}
+#money{font-family:var(--fd);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+#money.neg{color:var(--danger)}
+#rating{font-size:12px;color:var(--muted)}
+
+/* top-right: toolbar */
+#tools{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#tools button{background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:600;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;gap:6px;align-items:center}
+#tools button kbd{font-family:var(--fb);font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+#tools button.on{border-color:var(--tile);color:var(--tile)}
+
+/* top-center: street + mission */
+#center{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;
+  pointer-events:none;width:min(520px,calc(100vw - 420px))}
+#street{font-size:12px;letter-spacing:.06em;color:var(--sand);padding:5px 12px;border-radius:99px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#mission{padding:8px 14px;font-size:14px;font-weight:600;text-align:center;max-width:100%}
+#mission:empty,#street:empty{display:none}
+#mission b{color:var(--tile)}
+#toasts{display:grid;gap:6px;justify-items:center}
+.toast{padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;background:var(--glass);border:1px solid var(--line);animation:tin .25s ease-out}
+.toast.bad{border-color:var(--danger);color:#ffd6cf}
+.toast.good{border-color:var(--ok);color:#d7ffe6}
+@keyframes tin{from{transform:translateY(-6px);opacity:0}}
+
+/* bottom-left: minimap */
+#mini{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  width:190px;height:190px;border-radius:50%;border:2px solid var(--sand);box-shadow:0 0 0 5px rgba(9,14,30,.6);background:#10162a}
+#osm{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(2px + env(safe-area-inset-bottom,0px));font-size:9px;color:var(--muted);opacity:.8;pointer-events:none}
+
+/* bottom-right: speedometer */
+#dash{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  padding:12px 16px;display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:center}
+#speed{font-family:var(--fd);font-weight:800;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;text-align:right;min-width:2.6ch}
+#speed.over{color:var(--danger)}
+#unit{font-size:11px;color:var(--muted);letter-spacing:.1em;text-align:right}
+#limit{grid-row:1 / span 2;grid-column:2;width:44px;height:44px;border-radius:50%;background:#fff;border:5px solid #d3302a;color:#111;
+  display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:15px}
+#nitro{grid-column:1 / span 2;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#nitro i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cobalt),var(--tile))}
+#gear{grid-column:1 / span 2;font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* offer card */
+#offer{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);width:270px;padding:14px;display:grid;gap:8px}
+#offer h3{margin:0;font-family:var(--fd);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--tile)}
+#offer .row{font-size:13px;line-height:1.35}
+#offer .row span{color:var(--muted);display:block;font-size:11px}
+#offer .fare{font-family:var(--fd);font-size:22px;font-weight:700;color:var(--sand)}
+#offer .btns{display:flex;gap:8px}
+#offer .btns button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:700}
+#offer .btns .yes{background:var(--tile);border-color:var(--tile);color:#05211f}
+#offerBar{height:3px;background:var(--sand);border-radius:2px}
+
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(6,16,20,.86);display:grid;place-items:center;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#start{background:linear-gradient(180deg,rgba(6,16,20,.35),rgba(6,16,20,.92) 70%)}
+.startbox{max-width:620px;display:grid;gap:18px}
+.eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--tile);font-weight:800}
+.startbox h1{margin:0;font-family:var(--fd);font-weight:800;font-size:clamp(38px,8vw,76px);line-height:.95;text-wrap:balance}
+.startbox h1 em{font-style:normal;color:var(--sand)}
+.startbox p{margin:0;font-size:16px;line-height:1.55;color:#d6dcd6;max-width:60ch}
+.tiles{height:10px;border-radius:3px;background:
+  repeating-linear-gradient(90deg,var(--tile) 0 18px,var(--cobalt) 18px 36px,var(--paper) 36px 42px,var(--cobalt) 42px 60px)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 18px;font-size:13px;color:var(--muted)}
+.keys b{color:var(--paper);font-weight:700}
+#go{justify-self:start;font-family:var(--fd);font-weight:700;font-size:18px;padding:14px 30px;border-radius:12px;border:0;background:var(--sand);color:#2a1d0b}
+#go:disabled{opacity:.6;cursor:wait}
+
+#mapOv{position:fixed;inset:0;background:#0b1020}
+#bigmap{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#bigmap:active{cursor:grabbing}
+.ovhead{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
+  padding:8px 10px 8px 14px;font-size:13px;white-space:nowrap}
+.ovhead{width:max-content;max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;white-space:nowrap;background:rgba(11,16,32,.85)}
+.ovhead .hint{font-size:12px;color:var(--muted);white-space:normal}
+.ovhead button{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;font-weight:700}
+
+#garage .gbox{width:min(880px,100%);max-height:100%;overflow:auto;padding:20px;display:grid;gap:16px}
+#garage h2{margin:0;font-family:var(--fd);font-size:22px}
+#cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.car{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;align-content:start}
+.car.sel{border-color:var(--tile);box-shadow:inset 0 0 0 1px var(--tile)}
+.car h4{margin:0;font-family:var(--fd);font-size:16px}
+.car .kind{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.stat{display:grid;grid-template-columns:70px 1fr;gap:6px;align-items:center;font-size:11px;color:var(--muted)}
+.stat i{height:5px;border-radius:3px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.stat i::after{content:"";position:absolute;inset:0;width:var(--v);background:var(--tile)}
+.car button{border-radius:9px;border:1px solid var(--line);background:transparent;padding:8px;font-weight:700}
+.car button.buy{background:var(--sand);color:#2a1d0b;border-color:var(--sand)}
+.car button:disabled{opacity:.45;cursor:not-allowed}
+#swatches{display:flex;gap:8px;flex-wrap:wrap}
+#swatches button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0}
+#swatches button.sel{border-color:var(--paper)}
+.gfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.gfoot button{border:1px solid var(--line);background:transparent;border-radius:9px;padding:9px 16px;font-weight:700}
+
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
+
+/* touch controls */
+#touch{display:none}
+body.touch #touch{display:block}
+.tb{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:72px;height:72px;border-radius:18px;background:rgba(9,24,30,.55);
+  border:1px solid var(--line);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--paper)}
+.tb.down{background:rgba(35,174,176,.45)}
+#tl{left:calc(16px + env(safe-area-inset-left,0px))}
+#tr{left:calc(100px + env(safe-area-inset-left,0px))}
+#tg{right:calc(16px + env(safe-area-inset-right,0px));height:110px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#tbk{right:calc(100px + env(safe-area-inset-right,0px))}
+#thb{right:calc(100px + env(safe-area-inset-right,0px));bottom:calc(98px + env(safe-area-inset-bottom,0px));height:48px;font-size:12px}
+#tn{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(136px + env(safe-area-inset-bottom,0px));height:48px;font-size:12px}
+body.touch #mini{width:120px;height:120px;left:auto;right:calc(14px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));bottom:auto}
+body.touch #osm{bottom:auto;top:calc(188px + env(safe-area-inset-top,0px));left:auto;right:calc(14px + env(safe-area-inset-right,0px))}
+body.touch #dash{right:auto;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:8px 12px}
+body.touch #speed{font-size:32px}
+body.touch #limit{width:36px;height:36px;font-size:12px;border-width:4px}
+body.touch #tools kbd{display:none}
+body.touch #tools button{padding:7px 9px;font-size:12px}
+body.touch #offer{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:none;width:min(270px,calc(100vw - 32px))}
+@media (max-width:820px){
+  #center{top:calc(70px + env(safe-area-inset-top,0px));width:calc(100vw - 32px)}
+  #tools{max-width:calc(100vw - 210px)}
+  #wallet{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}#flash{transition:none}}
+@media (max-width:1500px){#tools kbd{display:none}#tools button{padding:8px 9px}}
+
+.ljam{background:#ff4030;border-radius:3px;width:16px;height:6px}
+.lpol{background:linear-gradient(90deg,#ff2a1a 50%,#2f6bff 50%)}
+#policeHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(150px + env(safe-area-inset-top,0px));padding:10px 16px;display:grid;gap:6px;min-width:280px;border-color:#2f6bff;animation:polglow .36s infinite alternate}
+@keyframes polglow{from{box-shadow:0 0 0 2px rgba(255,42,26,.6)}to{box-shadow:0 0 0 2px rgba(47,107,255,.7)}}
+.phtop{display:flex;align-items:center;gap:10px}.phtop b{font-family:var(--fd);letter-spacing:.14em;font-size:14px}
+.phlights{display:flex;gap:3px}.phlights i{width:14px;height:8px;border-radius:2px;background:#ff2a1a;animation:pl .36s infinite alternate}.phlights i+i{background:#2f6bff;animation-direction:alternate-reverse}
+@keyframes pl{to{opacity:.25}}
+#phMsg{font-size:13px;font-weight:600}
+.phbars{display:grid;grid-template-columns:1fr 1fr;gap:10px}.phbars small{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.phbars i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.phbars em{display:block;height:100%;width:0;background:var(--ok)}
+.phbars div+div em{background:var(--danger)}
+@media (prefers-reduced-motion:reduce){#policeHud,.phlights i{animation:none}}
+/* live map */
+.ovhead{gap:8px}
+.msearch{position:relative}
+#mSearch{width:min(320px,52vw);padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--paper);font-family:var(--fb);font-size:13px}
+#mSearch:focus{outline:2px solid var(--sand);outline-offset:1px}
+#mResults{position:absolute;top:calc(100% + 6px);left:0;width:min(360px,80vw);padding:6px;display:grid;gap:2px;z-index:5}
+#mResults button{display:flex;justify-content:space-between;gap:10px;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:8px;font-size:13px}
+#mResults button:hover,#mResults button:focus-visible{background:rgba(236,209,155,.14)}
+#mResults span,.mnone{color:var(--muted);font-size:12px;white-space:nowrap}
+.mnone{padding:8px 10px}
+.mzoom{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:grid;gap:6px}
+.mzoom button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:rgba(11,16,32,.85);font-size:22px;font-weight:700}
+.mlayers{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);background:rgba(11,16,32,.85)}
+.mlayers button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;opacity:.5}
+.mlayers button.on{opacity:1;border-color:var(--sand)}
+.lg{width:12px;height:12px;border-radius:50%;display:inline-block}
+.lsig{background:conic-gradient(#ff4a3a 0 33%,#ffc42e 0 66%,#2ee87a 0)}
+.lradar{background:#fff;box-shadow:inset 0 0 0 3px #e5302a}
+.lpoi{background:#ecd19b}
+.lcar{background:#e9eef2;border-radius:2px;width:7px;height:13px}
+.minfo{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:10px 14px;display:grid;gap:3px;max-width:300px;background:rgba(11,16,32,.85)}
+.minfo b{font-size:14px;color:var(--sand)}
+.minfo span{font-size:12px;color:var(--muted)}
+.minfo .mstat{font-size:11px;opacity:.8}
+#mTip{position:fixed;padding:8px 12px;display:grid;gap:2px;pointer-events:none;max-width:280px;background:rgba(11,16,32,.92);z-index:6}
+#mTip b{font-size:13px}#mTip span{font-size:12px;color:var(--muted)}#mTip i{font-style:normal}
+@media (max-width:820px){.minfo{display:none}.mlayers{bottom:calc(56px + env(safe-area-inset-bottom,0px))}}
+/* radar warning */
+#radarWarn{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:10px 14px}
+#radarWarn b{display:block;font-family:var(--fd);font-size:12px;letter-spacing:.12em;color:#9fc3ff}
+#radarWarn span#rwDist{font-family:var(--fd);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+#rwLim{width:40px;height:40px;border-radius:50%;background:#fff;border:5px solid #d3302a;color:#111;display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:14px}
+.rwicon{width:30px;height:30px;border-radius:7px;background:#1f5fbf;position:relative}
+.rwicon::before{content:"";position:absolute;left:6px;top:10px;width:14px;height:10px;background:#fff;border-radius:2px}
+.rwicon::after{content:"";position:absolute;left:20px;top:12px;width:5px;height:6px;background:#fff}
+#radarWarn.over{border-color:var(--danger);animation:rwpulse .5s infinite alternate}
+@keyframes rwpulse{to{background:rgba(120,20,15,.85)}}
+#limit.over{animation:limblink .45s infinite alternate}
+@keyframes limblink{to{transform:scale(1.12);box-shadow:0 0 0 4px rgba(229,85,63,.5)}}
+body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))}
+/* fines */
+.badge{background:var(--danger);color:#fff;border-radius:999px;padding:0 6px;font-size:11px;line-height:17px}
+#finesOv .gbox{width:min(760px,100%);max-height:100%;overflow:auto;padding:20px;display:grid;gap:14px;touch-action:pan-y}
+#finesOv h2{margin:0;font-family:var(--fd);font-size:22px}
+.fnote{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+#fineList{display:grid;gap:8px}
+.frow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.frow.paid{opacity:.55}
+.fmain{display:grid;gap:2px;min-width:0}.fmain b{font-size:14px}.fmain span{font-size:12px;color:var(--muted)}
+.fsum{display:grid;justify-items:end;gap:3px;font-family:var(--fd);font-size:14px;font-variant-numeric:tabular-nums}
+.fsum s{font-family:var(--fb);font-size:11px;color:var(--muted)}
+.chip{font-style:normal;font-family:var(--fb);font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+.chip.disc{background:rgba(99,208,141,.18);color:var(--ok)}.chip.full{background:rgba(229,85,63,.18);color:#ffb3a8}.chip.ok{background:rgba(255,255,255,.08);color:var(--muted)}
+.frow button,.fbtns button{border-radius:9px;border:1px solid var(--line);background:transparent;padding:8px 14px;font-weight:700}
+.frow button{background:var(--sand);color:#2a1d0b;border-color:var(--sand)}
+.frow button:disabled,.fbtns button:disabled{opacity:.4;cursor:not-allowed}
+.fbtns{display:flex;gap:8px}.fbtns .buy{background:var(--sand);color:#2a1d0b;border-color:var(--sand)}
+.fempty{color:var(--muted);margin:0}
+@media (max-width:560px){.frow{grid-template-columns:1fr auto}.frow button{grid-column:1 / -1}}
+@media (prefers-reduced-motion:reduce){#radarWarn.over,#limit.over{animation:none}}
+
+</style>
+
+<div id="game"></div>
+
+<div id="wallet" class="glass">
+  <div class="brand">Urganch Yo'llari</div>
+  <div id="money">0 сум</div>
+  <div id="rating">★ — · поездок 0</div>
+</div>
+
+<div id="tools">
+  <button id="bTaxi" class="on" title="Такси: на линии / не на линии">🚕 Такси <kbd>T</kbd></button>
+  <button id="bMap">Карта <kbd>M</kbd></button>
+  <button id="bGarage">Гараж <kbd>G</kbd></button>
+  <button id="bFines">Штрафы <b id="fineBadge" class="badge" hidden>0</b> <kbd>F</kbd></button>
+  <button id="bCam">Камера <kbd>C</kbd></button>
+  <button id="bNight">День/ночь <kbd>N</kbd></button>
+  <button id="bReset">На дорогу <kbd>R</kbd></button>
+  <button id="bSound">Звук</button>
+</div>
+
+<div id="center">
+  <div id="street" class="glass"></div>
+  <div id="mission" class="glass"></div>
+  <div id="toasts"></div>
+</div>
+
+<canvas id="mini" width="380" height="380"></canvas>
+<div id="osm">Карта © участники OpenStreetMap</div>
+
+<div id="policeHud" class="glass" hidden><div class="phtop"><span class="phlights"><i></i><i></i></span><b>ПОЛИЦИЯ</b></div><span id="phMsg">Остановитесь у обочины</span><div class="phbars"><div><small>Остановка</small><i><em id="phBar"></em></i></div><div><small>Отрыв</small><i><em id="phEsc"></em></i></div></div></div>
+
+<div id="radarWarn" class="glass" hidden><span class="rwicon" aria-hidden="true"></span><div><b>РАДАР</b><span id="rwDist">300 м</span></div><div id="rwLim">60</div></div>
+
+<div id="dash" class="glass">
+  <div id="speed">0</div>
+  <div id="limit">60</div>
+  <div id="unit">КМ/Ч</div>
+  <div id="nitro"><i></i></div>
+  <div id="gear"><span id="gearN">N</span><span id="carName"></span></div>
+</div>
+
+<div id="offer" class="glass" hidden>
+  <h3>Новый заказ</h3>
+  <div class="row"><span>Пассажир</span><b id="oName"></b></div>
+  <div class="row"><span>Откуда</span><b id="oFrom"></b></div>
+  <div class="row"><span>Куда</span><b id="oTo"></b></div>
+  <div class="row"><span>Маршрут</span><b id="oDist"></b></div>
+  <div class="fare" id="oFare"></div>
+  <div id="offerBar"></div>
+  <div class="btns"><button class="no" id="oNo">Отказ</button><button class="yes" id="oYes">Принять · Enter</button></div>
+</div>
+
+<div id="touch">
+  <div class="tb" id="tl">◀</div><div class="tb" id="tr">▶</div>
+  <div class="tb" id="tg">▲</div><div class="tb" id="tbk">▼</div>
+  <div class="tb" id="thb">РУЧНИК</div><div class="tb" id="tn">НИТРО</div>
+</div>
+
+<div id="flash"></div>
+
+<div id="mapOv" hidden>
+  <canvas id="bigmap"></canvas>
+  <div class="ovhead glass">
+    <div class="msearch"><input id="mSearch" type="search" placeholder="Найти место: базар, больница, отель…" autocomplete="off" aria-label="Поиск места"><div id="mResults" class="glass" hidden></div></div>
+    <button id="mMe">Я</button><button id="mAll">Весь город</button><button id="mClear">Убрать метку</button><button id="mClose">Закрыть · M</button>
+  </div>
+  <div class="mzoom"><button id="mPlus" aria-label="Приблизить">+</button><button id="mMinus" aria-label="Отдалить">−</button></div>
+  <div class="mlayers glass" id="mLayers">
+    <button data-l="sig" class="on"><i class="lg lsig"></i>Светофоры</button>
+    <button data-l="radar" class="on"><i class="lg lradar"></i>Радары</button>
+    <button data-l="poi" class="on"><i class="lg lpoi"></i>Места</button>
+    <button data-l="cars" class="on"><i class="lg lcar"></i>Машины</button>
+    <button data-l="jam" class="on"><i class="lg ljam"></i>Пробки</button>
+    <button data-l="police" class="on"><i class="lg lpol"></i>Полиция</button>
+  </div>
+  <div class="minfo glass" id="mInfo"></div>
+  <div id="mTip" class="glass" hidden></div>
+</div>
+
+<div id="garage" class="overlay" hidden>
+  <div class="gbox glass">
+    <h2>Гараж</h2>
+    <div id="cars"></div>
+    <div><div class="eyebrow" style="margin-bottom:8px">Цвет кузова</div><div id="swatches"></div></div>
+    <div class="gfoot"><span id="gMoney" style="color:var(--muted)"></span><button id="gClose">Поехали · G</button></div>
+  </div>
+</div>
+
+<div id="finesOv" class="overlay" hidden>
+  <div class="gbox glass">
+    <h2>Штрафы</h2>
+    <p class="fnote">Оплатите штраф в течение 5 минут, и он обойдётся в половину суммы. Через 10 минут неоплаченный штраф спишется полностью.</p>
+    <div id="fineList"></div>
+    <div class="gfoot"><span id="fTotal" style="color:var(--muted)"></span><div class="fbtns"><button id="fPayAll" class="buy">Оплатить все</button><button id="fClose">Закрыть · F</button></div></div>
+  </div>
+</div>
+
+<div id="start" class="overlay">
+  <div class="startbox">
+    <div class="eyebrow">Xorazm · Urganch · 41.55° с.ш.</div>
+    <h1>Urganch <em>Yo'llari</em></h1>
+    <div class="tiles"></div>
+    <p>Катайтесь по настоящим улицам Ургенча, построенным по данным OpenStreetMap: улицы Аль-Хорезми, Абулгази Бахадурхана, Ханкинская, автовокзал и Рыбный базар. Берите заказы такси, возите пассажиров, останавливайтесь на красный, пропускайте пешеходов и копите на новую машину.</p>
+    <div class="keys">
+      <div><b>W A S D / стрелки</b> — езда</div>
+      <div><b>Пробел</b> — ручник, дрифт</div>
+      <div><b>Shift</b> — нитро</div>
+      <div><b>Enter</b> — принять заказ</div>
+      <div><b>M</b> — карта и GPS</div>
+      <div><b>H</b> — сигнал</div>
+    </div>
+    <button id="go" disabled>Строим город…</button>
+  </div>
+</div>
+
+<script id="mapdata" type="application/json">__DATA__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+__GAME__
+</script>
