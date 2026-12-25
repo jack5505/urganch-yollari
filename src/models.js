@@ -12,6 +12,13 @@ const MODEL_SRC={
       'painel.1':'cabin','steering_ok.0':'cabin','bancos.4':'cabin','bump_front_ok.014':'trim',TAIL_LENS:'tail'},
     wheelRoles:{'bump_front_ok.014':'tire','escape.008':'trim'},
     plateF:0.42,plateR:0.78}, // plate heights (m) after scaling
+  sardor:{hi:'models/malibu_hi.glb',lo:'models/malibu_lo.glb',flip:false,
+    credit:'«2019 Chevrolet Malibu Premier» — Ddiaz Design, CC-BY-NC-SA-4.0',
+    roles:{carpaint_mat:'paint',glass:'glass',glass_norm:'glass',chrome_mat:'chrome',chrome_light:'chrome',light_SQ:'lens',
+      orange:'amber',yellow1:'amber',red_sq:'tail',red_metal:'tail',black_P:'trim',black_glass1:'trim',plastic_B:'trim',chassis1:'trim',manuf:'trim',
+      cuero_Bei:'cabin',phong17:'cabin',tela:'cabin',seatb:'cabin'},
+    wheelRoles:{tyre:'tire',material:'rim'},
+    plateF:0.49,plateR:0.82},
 };
 const MODELS={};        // id -> {hi:prep, lo:prep}
 const useModels=GFX.q!=='low';

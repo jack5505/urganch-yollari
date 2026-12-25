@@ -49,7 +49,7 @@ const CARS=[
     // rear door handle tucked into the C-pillar
     {ref:'s',p:[[-0.42,1.0],[-0.26,1.0],[-0.3,1.1]],m:'trim',off:0.006,sm:0},
   ]}},
- {id:'lazur',name:'Lazur',kind:'Седан',price:700000,vmax:175,acc:5.3,grip:9.5,len:4.48,wid:1.74,hgt:1.51,mult:1.2,
+ {id:'lazur',name:'Lazur',kind:'Седан',price:0,vmax:175,acc:5.3,grip:9.5,len:4.48,wid:1.74,hgt:1.51,mult:1.2,
   f:{yb:0.2,r:0.31,ar:0.36,xf:1.42,xr:-1.2,nose:0.74,hood:0.82,belt:0.99,xa:0.95,xrf:0.14,roof:1.51,xrr:-0.94,xc:-1.54,xb:-0.38,rear:1.01},
   look:{head:[9,9,99,99,2],grille:[],tail:[],cap:true,emblem:false,plateF:0.4,plateR:0.8,decals:[
     // large headlights sweeping back along the wing
@@ -81,10 +81,12 @@ const CAR_BY=id=>CARS.find(c=>c.id===id);
 const MIKRO={id:'mikro',name:'Mikro',len:3.5,wid:1.42,hgt:1.9,
   f:{yb:0.2,r:0.27,ar:0.33,xf:1.15,xr:-1.08,nose:0.72,hood:0.8,belt:0.92,xa:1.42,xrf:1.12,roof:1.9,xrr:-1.45,xc:-1.52,xb:0.25,rear:0.92}};
 const COLORS=['#e6e4de','#c9cdd0','#1d2226','#2f6fc0','#23aeb0','#d47a4a','#8c1f28','#ecd19b'];
-const S={money:300000,owned:['mitti'],car:'mitti',color:{},trips:0,ratingSum:0,ratingN:0,fines:0,taxi:true,muted:false};
+const S={money:300000,owned:['lazur','mitti'],car:'lazur',color:{},trips:0,ratingSum:0,ratingN:0,fines:0,taxi:true,muted:false};
 try{const s=JSON.parse(localStorage.getItem('urganch-yollari-v1'));if(s&&typeof s==='object')Object.assign(S,s)}catch(e){}
 // saves from before the Uzbek line-up: old hatch -> Mitti, old sedan -> Lazur
 {const MAP={lochin:'mitti',jayhun:'lazur'},m=id=>MAP[id]||id;S.owned=[...new Set((S.owned||[]).map(m))];if(!S.owned.includes('mitti'))S.owned.unshift('mitti');S.car=m(S.car);
+ // the sedan became the starting car: give it to everyone once and seat players who were still in the old default
+ if(!S.startLazur){S.startLazur=1;if(!S.owned.includes('lazur'))S.owned.unshift('lazur');if(S.car==='mitti')S.car='lazur'}
  if(S.color)for(const k in MAP)if(S.color[k]){S.color[MAP[k]]=S.color[MAP[k]]||S.color[k];delete S.color[k]}}
 function save(){try{localStorage.setItem('urganch-yollari-v1',JSON.stringify(S))}catch(e){}}
 const spec=()=>CARS.find(c=>c.id===S.car)||CARS[0];
