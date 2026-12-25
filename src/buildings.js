@@ -259,7 +259,7 @@ const LINPAL={};function lpal(k){return LINPAL[k]||(LINPAL[k]=k.map(lin))}
 function buildBuildings(){
   const CH=400,chunks=new Map(),bt=D.bt||'';
   const UNDER=lin('#4d4943'),DOME=lin('#2aa7b0'),GOLD=lin('#d8b25a'),WHITE=lin('#f1efe9');
-  const fastRoof=isTouch;
+  const fastRoof=Q.fastRoof;
   for(let bi=0;bi<D.blds.length;bi++){
     const b=D.blds[bi],h=b[0],n=(b.length-1)/2;if(n<3)continue;
     const k=TY[bt[bi]]?bt[bi]:'h',ty=TY[k];
@@ -285,7 +285,7 @@ function buildBuildings(){
       else{
         bWall(g,ax,az,bx,bz,nx,nz,0,gh,nb/4,0,1,wc,ty.gr);
         if(h>gh+1.2){const nf=Math.max(1,Math.round((h-gh)/ty.fh));bWall(g,ax,az,bx,bz,nx,nz,gh,h,nb/4,0,nf/4,wc,ty.up);
-          if(k==='a'&&nb>=4&&!isTouch){ // protruding glazed loggias stacked over the upper floors (bay 1 of every 4)
+          if(k==='a'&&nb>=4&&Q.loggias){ // protruding glazed loggias stacked over the upper floors (bay 1 of every 4)
             const ux=dx/L,uz=dz/L,bwL=L/nb,D=1.15,sc=[wc[0]*0.9,wc[1]*0.9,wc[2]*0.9];
             for(let j=1;j<nb;j+=4){const s0=j*bwL+0.08,s1=(j+1)*bwL-0.08;
               const p0x=ax+ux*s0,p0z=az+uz*s0,p1x=ax+ux*s1,p1z=az+uz*s1,q0x=p0x+nx*D,q0z=p0z+nz*D,q1x=p1x+nx*D,q1z=p1z+nz*D,y0=gh+0.05,y1=h-0.05;

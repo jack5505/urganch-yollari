@@ -121,6 +121,25 @@ button:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
 .gfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .gfoot button{border:1px solid var(--line);background:transparent;border-radius:9px;padding:9px 16px;font-weight:700}
 
+#setOv .gbox{width:min(620px,100%);max-height:100%;overflow:auto;padding:20px;display:grid;gap:16px}
+#setOv h2{margin:0;font-family:var(--fd);font-size:22px}
+.sgrp{display:grid;gap:10px}
+.qsel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qsel button{border:1px solid var(--line);background:transparent;border-radius:10px;padding:10px;text-align:left;display:grid;gap:4px;align-content:start}
+.qsel button b{font-size:14px}
+.qsel button small{font-size:11px;color:var(--muted);line-height:1.35}
+.qsel button.sel{border-color:var(--tile);box-shadow:inset 0 0 0 1px var(--tile)}
+.qsel button.sel b{color:var(--tile)}
+.qsel.mini{display:flex;gap:6px}
+.qsel.mini button{padding:6px 10px}
+.qstart{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.schk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.schk input{margin-top:3px;width:18px;height:18px;accent-color:var(--tile)}
+.schk span{display:grid;gap:2px}
+.schk small{font-size:12px;color:var(--muted)}
+#fps{font:600 11px/1.2 var(--fb);color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+#fps.bad{color:#ff8a7a}
+@media (max-width:560px){.qsel{grid-template-columns:1fr}}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s}
 
 /* touch controls */
@@ -281,6 +300,7 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
   <div class="brand">Urganch Yo'llari</div>
   <div id="money">0 сум</div>
   <div id="rating">★ — · поездок 0</div>
+  <div id="fps" hidden></div>
 </div>
 
 <div id="tools">
@@ -292,6 +312,7 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
   <button id="bNight">День/ночь <kbd>N</kbd></button>
   <button id="bReset">На дорогу <kbd>R</kbd></button>
   <button id="bSound">Звук</button>
+  <button id="bSet">Настройки <kbd>O</kbd></button>
 </div>
 
 <div id="center">
@@ -371,6 +392,24 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
   </div>
 </div>
 
+<div id="setOv" class="overlay" hidden>
+  <div class="gbox glass">
+    <h2>Настройки</h2>
+    <div class="sgrp">
+      <div class="eyebrow">Качество графики</div>
+      <div class="qsel" id="qSel">
+        <button data-q="low"><b>Низкое</b><small>Для слабых телефонов: меньше машин, людей и деревьев, без теней, город виден ближе</small></button>
+        <button data-q="mid"><b>Среднее</b><small>Баланс: умеренный трафик, на компьютере тени</small></button>
+        <button data-q="high"><b>Высокое</b><small>Всё на максимум: чёткие тени, балконы, плотный трафик, дальняя прорисовка</small></button>
+      </div>
+      <p class="fnote">После смены качества игра перезапустится. Деньги, машины и поездки сохранятся.</p>
+    </div>
+    <label class="schk"><input type="checkbox" id="sAuto"> <span><b>Авто-чёткость</b><small>Если игра тормозит, картинка становится чуть менее чёткой, зато плавной</small></span></label>
+    <label class="schk"><input type="checkbox" id="sFps"> <span><b>Показывать FPS</b><small>Кадры в секунду в углу экрана</small></span></label>
+    <div class="gfoot"><span id="sInfo" style="color:var(--muted)"></span><button id="sClose">Закрыть · O</button></div>
+  </div>
+</div>
+
 <div id="start" class="overlay">
   <div class="startbox">
     <div class="eyebrow">Xorazm · Urganch · 41.55° с.ш.</div>
@@ -385,6 +424,7 @@ body.touch #radarWarn{right:auto;left:50%;transform:translateX(-50%);bottom:auto
       <div><b>M</b> — карта и GPS</div>
       <div><b>H</b> — сигнал</div>
     </div>
+    <div class="qstart"><span>Графика:</span><div class="qsel mini" id="qSel2"><button data-q="low"><b>Низкое</b></button><button data-q="mid"><b>Среднее</b></button><button data-q="high"><b>Высокое</b></button></div></div>
     <button id="go" disabled>Строим город…</button>
   </div>
 </div>

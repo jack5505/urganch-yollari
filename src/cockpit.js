@@ -117,7 +117,7 @@ function buildCockpit(sp){
   {add(new THREE.CylinderGeometry(0.009,0.012,0.07,8),M.gloss,0,f.roof-0.13,f.xrf-0.12);
     add(rbox(0.26,0.078,0.03,0.025),M.gloss,0,f.roof-0.175,f.xrf-0.13,0.12);
     let mm=M.mirror;
-    if(!isTouch){if(!ckMirrorRT){ckMirrorRT=new THREE.WebGLRenderTarget(384,112);ckMirCam=new THREE.PerspectiveCamera(40,384/112,0.3,260)}
+    if(Q.mirror){if(!ckMirrorRT){ckMirrorRT=new THREE.WebGLRenderTarget(384,112);ckMirCam=new THREE.PerspectiveCamera(40,384/112,0.3,260)}
       const tx=ckMirrorRT.texture;tx.repeat.x=-1;tx.offset.x=1;mm=new THREE.MeshBasicMaterial({map:tx})}
     add(new THREE.PlaneGeometry(0.235,0.06),mm,0,f.roof-0.175,f.xrf-0.147,0.12,Math.PI,0);
   }
@@ -143,7 +143,7 @@ function buildCockpit(sp){
     add(new THREE.PlaneGeometry(sp.wid-0.1,sp.len*0.62),M.carpet,0,b-0.56,ez+0.1,-Math.PI/2);
     if(f.xc<ez-0.9){add(rbox(sp.wid-0.24,0.14,0.48,0.05),M.seat,0,b-0.45,ez-0.85);add(rbox(sp.wid-0.24,0.55,0.14,0.05),M.seat,0,b-0.12,ez-1.12,-0.2)}
   }
-  if(!isTouch&&!ckMirrorRT){ckMirrorRT=new THREE.WebGLRenderTarget(384,112);ckMirCam=new THREE.PerspectiveCamera(40,384/112,0.3,260)}
+  if(Q.mirror&&!ckMirrorRT){ckMirrorRT=new THREE.WebGLRenderTarget(384,112);ckMirCam=new THREE.PerspectiveCamera(40,384/112,0.3,260)}
   // ---- hood (crowned, body colour) with cowl and wipers; exterior mirrors ----
   {const bm=carObj&&carObj.userData.bodyM,hm=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:bm?bm.metalness:0.4,roughness:bm?bm.roughness:0.35,clearcoat:1,clearcoatRoughness:0.05});
     if(bm)hm.color=bm.color;if(envDay){hm.envMap=envDay;hm.envMapIntensity=1;hm.userData.envI=1;envMats.push(hm)}

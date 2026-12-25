@@ -4,6 +4,21 @@ const $=id=>document.getElementById(id);
 const D=JSON.parse($('mapdata').textContent);
 const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&innerWidth<1100);
 if(isTouch)document.body.classList.add('touch');
+// ---------------- graphics quality ----------------
+const QKEY='urganch-yollari-gfx';
+const GFX={q:null,fps:false,auto:true};
+try{const g=JSON.parse(localStorage.getItem(QKEY));if(g&&typeof g==='object')Object.assign(GFX,g)}catch(e){}
+if(!['low','mid','high'].includes(GFX.q))GFX.q=isTouch?'mid':'high';
+function saveGfx(){try{localStorage.setItem(QKEY,JSON.stringify(GFX))}catch(e){}}
+const DPR=devicePixelRatio||1;
+const QPROF={
+  low: {pr:1,aa:false,shadows:false,shadowRes:1024,peds:24,npc:8,jam:5,police:2,trees:5000,loggias:false,fastRoof:true,fog:[140,620],npcShadow:false,mirror:false},
+  mid: {pr:1.5,aa:!isTouch,shadows:!isTouch,shadowRes:1024,peds:isTouch?50:80,npc:isTouch?14:22,jam:isTouch?10:16,police:isTouch?2:3,trees:isTouch?12000:22000,loggias:false,fastRoof:isTouch,fog:[200,1000],npcShadow:false,mirror:!isTouch},
+  high:{pr:2,aa:true,shadows:true,shadowRes:2048,peds:130,npc:32,jam:24,police:4,trees:40000,loggias:true,fastRoof:false,fog:[220,1250],npcShadow:true,mirror:true},
+};
+const Q=QPROF[GFX.q];Q.pr=Math.min(DPR,Q.pr);
+const QNAMES={low:'Низкое',mid:'Среднее',high:'Высокое'};
+const PERF={fps:0,n:0,t:0,pr:Q.pr,low:0,high:0,slowS:0,hinted:false};
 const rnd=Math.random;
 const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' сум';
 
@@ -27,32 +42,32 @@ function save(){try{localStorage.setItem('urganch-yollari-v1',JSON.stringify(S))
 const spec=()=>CARS.find(c=>c.id===S.car)||CARS[0];
 
 // ---------------- renderer ----------------
-const renderer=new THREE.WebGLRenderer({antialias:!isTouch,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouch?1.5:2));
+const renderer=new THREE.WebGLRenderer({antialias:Q.aa,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Q.pr);
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=!isTouch;
+renderer.shadowMap.enabled=Q.shadows;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
 const s2l=v=>v<0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);
 function linearizeObj(root){root.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m.userData.lin)continue;m.userData.lin=1;if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear()}})}
 $('game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.3,1500);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.3,Q.fog[1]+30);
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 
 const hemi=new THREE.HemisphereLight(0xd6ebff,0xb39a6c,0.8);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d4,1.0);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+sun.castShadow=true;sun.shadow.mapSize.set(Q.shadowRes,Q.shadowRes);
 Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:400});
 sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
-scene.fog=new THREE.Fog(0xe8dcc2,220,1250);
+scene.fog=new THREE.Fog(0xe8dcc2,Q.fog[0],Q.fog[1]);
 
 // sky dome
 const skyGeo=new THREE.SphereGeometry(1400,32,16);
 const skyCol=new Float32Array(skyGeo.attributes.position.count*3);
 skyGeo.setAttribute('color',new THREE.BufferAttribute(skyCol,3));
 const sky=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));
-scene.add(sky);
+sky.renderOrder=-10;sky.scale.setScalar(Math.min(1,(Q.fog[1]+10)/1400));scene.add(sky);
 function paintSky(top,hor){
   const t=new THREE.Color(top),h=new THREE.Color(hor),p=skyGeo.attributes.position;
   for(let i=0;i<p.count;i++){const k=Math.max(0,Math.min(1,p.getY(i)/600));const c=h.clone().lerp(t,Math.pow(k,0.6));c.convertSRGBToLinear();skyCol[i*3]=c.r;skyCol[i*3+1]=c.g;skyCol[i*3+2]=c.b}
@@ -263,7 +278,7 @@ function buildWorld(){
   // ---------- streetscape: curbs, sidewalks, lawns, trees with whitewashed trunks, street lamps ----------
   const swG=GB(),curbG=GB(),lawnG=GB();
   const SW=hex('#b9b2a4'),CURB=hex('#d8d3c8'),LAWN=hex('#6f8a45');
-  const treeBig=[],treeSmall=[],lampP=[];const tcap=isTouch?12000:40000;
+  const treeBig=[],treeSmall=[],lampP=[];const tcap=Q.trees;
   const keepAt=(px,pz,r)=>{const nr=nearestRoad(px,pz,24);return !(nr&&nr.road!==r&&nr.d<nr.road[0]/2+0.4)};
   D.roads.forEach(r=>{
     const w=r[0],cls=r[2];if(w<7)return;
@@ -816,7 +831,7 @@ function buildJams(){
   for(let i=0;i<NX.length;i++)for(const j of JAM)if(Math.abs(NX[i]-j.x)<j.r&&Math.abs(NZ[i]-j.z)<j.r&&Math.hypot(NX[i]-j.x,NZ[i]-j.z)<j.r){jamNode[i]=1;break}
   for(const s of rseg){const r=D.roads[s[4]];if(r[2]>2)continue;const mx=(s[0]+s[2])/2,mz=(s[1]+s[3])/2;for(const j of JAM)if(Math.hypot(mx-j.x,mz-j.z)<j.r){jamSegs.push(s);break}}
 }
-const JAM_N=isTouch?10:24;let jamIdleT=0;
+const JAM_N=Q.jam;let jamIdleT=0;
 function jamInbound(j){
   if(j.inb)return j.inb;const out=[];
   for(let a=0;a<NX.length;a++){if(Math.abs(NX[a]-j.x)>j.r+40||Math.abs(NZ[a]-j.z)>j.r+40)continue;
@@ -968,6 +983,7 @@ addEventListener('keydown',e=>{
   switch(e.code){
     case 'KeyC':cycleCam();break;
     case 'KeyM':toggleMap();break;
+    case 'KeyO':toggleSettings();break;
     case 'KeyG':toggleGarage();break;
     case 'KeyF':toggleFines();break;
     case 'KeyN':setNight(!night);break;
@@ -976,7 +992,7 @@ addEventListener('keydown',e=>{
     case 'Enter':if(T.state==='offer')acceptOffer();break;
     case 'KeyX':if(T.state==='offer')declineOffer();else if(T.state==='pickup'||T.state==='ride')cancelJob();break;
     case 'KeyH':horn(true);break;
-    case 'Escape':if(!$('mapOv').hidden)toggleMap();if(!$('garage').hidden)toggleGarage();if(!$('finesOv').hidden)toggleFines();break;
+    case 'Escape':if(!$('mapOv').hidden)toggleMap();if(!$('garage').hidden)toggleGarage();if(!$('finesOv').hidden)toggleFines();if(!$('setOv').hidden)toggleSettings();break;
   }
 });
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyH')horn(false)});
@@ -1039,7 +1055,7 @@ function collideBuildings(){
 }
 
 // ---------------- traffic ----------------
-const NPC=[];const NPC_N=isTouch?14:32,POLICE_N=isTouch?2:4;
+const NPC=[];const NPC_N=Q.npc,POLICE_N=Q.police;
 const npcSpecs=[CARS[0],CARS[1],CARS[1],CARS[1],CARS[2],MIKRO,MIKRO];
 const npcCols=['#e6e4de','#e6e4de','#e6e4de','#e6e4de','#e2e1dc','#c9cdd0','#1d2226','#55595e','#2f6fc0','#d9cfb8','#8c1f28'];
 function spawnNPC(o){
@@ -1048,7 +1064,7 @@ function spawnNPC(o){
   if(JAM.length&&rnd()<0.6){const js=JAM.filter(j=>{const d=Math.hypot(j.x-P.x,j.z-P.z);return d<750&&d>60});if(js.length){const j=js[Math.floor(rnd()*js.length)];for(let t=0;t<40;t++){const n=majorNodes[Math.floor(rnd()*majorNodes.length)];if(jamNode[n]&&Math.hypot(NX[n]-j.x,NZ[n]-j.z)<j.r&&Math.hypot(NX[n]-P.x,NZ[n]-P.z)>60){a=n;break}}}}
   if(a<0)a=majorNodes[Math.floor(rnd()*majorNodes.length)];
   const opts=ADJ[a].filter(e=>e[1]<=2);const e=opts[Math.floor(rnd()*opts.length)]||ADJ[a][0];if(!e)return null;
-  if(!o){const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CARS[1]:npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:!isTouch,lite:true}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp);scene.add(o.m);linearizeObj(o.m)}
+  if(!o){const pol=NPC.filter(q=>q.police).length<POLICE_N&&NPC.length%9===4;const sp=pol?CARS[1]:npcSpecs[Math.floor(rnd()*npcSpecs.length)];o={sp,police:pol,m:buildCar(sp,pol?'#f4f4f2':npcCols[Math.floor(rnd()*npcCols.length)],{shadow:Q.npcShadow,lite:true}),x:0,z:0,h:0};if(pol)dressPolice(o.m,sp);scene.add(o.m);linearizeObj(o.m)}
   Object.assign(o,{a,b:e[0],len:e[2],cls:e[1],t:0,v:6,stop:0});o.nx=npcPick(o.a,o.b);o.left=npcIsLeft(o.a,o.b,o.nx);
   const p=npcPos(o);o.x=p[0];o.z=p[1];o.h=p[2];
   return o;
@@ -1596,6 +1612,20 @@ $('bReset').onclick=()=>{placeOnRoad(P.x,P.z);toast('Вы снова на дор
 $('bSound').onclick=()=>{S.muted=!S.muted;save();$('bSound').classList.toggle('on',!S.muted);initAudio();setMute(S.muted);if(!S.muted)sfx('click')};
 $('oYes').onclick=acceptOffer;$('oNo').onclick=declineOffer;
 $('bTaxi').classList.toggle('on',S.taxi);$('bSound').classList.toggle('on',!S.muted);
+// settings
+function toggleSettings(){const o=$('setOv');if(o.hidden){if(!$('mapOv').hidden)toggleMap();$('garage').hidden=true;$('finesOv').hidden=true;finesOpen=false;renderSettings();o.hidden=false;paused=true}else{o.hidden=true;paused=false}}
+function renderSettings(){
+  document.querySelectorAll('.qsel button').forEach(b=>b.classList.toggle('sel',b.dataset.q===GFX.q));
+  $('sAuto').checked=GFX.auto;$('sFps').checked=GFX.fps;
+  $('sInfo').textContent=PERF.fps?Math.round(PERF.fps)+' FPS · чёткость '+Math.round(PERF.pr/Q.pr*100)+'%':'';
+}
+function setQuality(q){if(q===GFX.q)return;GFX.q=q;saveGfx();save();renderSettings();
+  const go=$('go');if(go){go.disabled=true;go.textContent='Перезапуск…'}setTimeout(()=>location.reload(),120)}
+document.querySelectorAll('.qsel button').forEach(b=>b.onclick=()=>setQuality(b.dataset.q));
+$('sAuto').onchange=e=>{GFX.auto=e.target.checked;saveGfx();if(!GFX.auto){PERF.pr=Q.pr;renderer.setPixelRatio(Q.pr)}};
+$('sFps').onchange=e=>{GFX.fps=e.target.checked;saveGfx();$('fps').hidden=!GFX.fps};
+$('bSet').onclick=toggleSettings;$('sClose').onclick=toggleSettings;
+$('fps').hidden=!GFX.fps;renderSettings();
 document.querySelectorAll('#tools button').forEach(b=>b.addEventListener('click',()=>b.blur()));
 
 // ---------------- route update ----------------
@@ -1624,11 +1654,32 @@ function updateCamera(dt,snap){
   if(Math.abs(camera.fov-tf)>0.2){camera.fov+=(tf-camera.fov)*Math.min(1,dt*3);camera.updateProjectionMatrix()}
 }
 
+// ---------------- performance: FPS meter + adaptive resolution ----------------
+// Counts frames over 1 s windows. With auto on, drops the pixel ratio in 10% steps while FPS stays
+// under 40 (down to 60% of the profile's ratio) and restores it after 6 s of steady 57+ FPS.
+function stepPerf(dt){
+  PERF.n++;PERF.t+=dt;if(PERF.t<1)return;
+  PERF.fps=PERF.n/PERF.t;PERF.n=0;PERF.t=0;
+  if(GFX.fps){const f=$('fps');f.textContent=Math.round(PERF.fps)+' FPS'+(PERF.pr<Q.pr-0.01?' · '+Math.round(PERF.pr/Q.pr*100)+'%':'');f.classList.toggle('bad',PERF.fps<30)}
+  if(!$('setOv').hidden)renderSettings();
+  if(!started||paused||document.hidden)return;
+  const minPr=Math.max(0.6,Q.pr*0.6);
+  if(GFX.auto){
+    if(PERF.fps<40){PERF.high=0;if(++PERF.low>=2&&PERF.pr>minPr+0.01){PERF.low=0;PERF.pr=Math.max(minPr,PERF.pr-Q.pr*0.1);renderer.setPixelRatio(PERF.pr)}}
+    else if(PERF.fps>57){PERF.low=0;if(++PERF.high>=6&&PERF.pr<Q.pr-0.01){PERF.high=0;PERF.pr=Math.min(Q.pr,PERF.pr+Q.pr*0.1);renderer.setPixelRatio(PERF.pr)}}
+    else{PERF.low=0;PERF.high=0}
+  }
+  // still slow at the lowest resolution: suggest a lighter profile once
+  if(PERF.fps<28&&(!GFX.auto||PERF.pr<=minPr+0.01))PERF.slowS++;else PERF.slowS=0;
+  if(PERF.slowS>=8&&!PERF.hinted&&GFX.q!=='low'){PERF.hinted=true;toast('Игра тормозит. В «Настройках» можно выбрать качество «'+(GFX.q==='high'?'Среднее':'Низкое')+'»')}
+}
+
 // ---------------- loop ----------------
 let last=performance.now(),slowT=0,roadT=0,attract=0;
 function frame(now){
   requestAnimationFrame(frame);
-  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  const rdt=(now-last)/1000;const dt=Math.min(0.05,rdt);last=now;
+  if(rdt>0&&rdt<1)stepPerf(rdt);
   if(!carObj){renderer.render(scene,camera);return}
   const I=started&&!paused&&!mapOpen?inp():{};
   if(mapOpen){mapT-=dt;if(mapT<=0){mapT=0.05;drawBig()}}

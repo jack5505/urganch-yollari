@@ -1,7 +1,7 @@
 // ---------------- pedestrians ----------------
 // Articulated people (pelvis, spine, head, two-segment arms and legs) drawn as instanced parts.
 // Varied age, height, build and local clothing; gait with knee/elbow flex; pairs, chatting groups, phone calls.
-const PED=[],PED_N=isTouch?50:130;let pedParts=null,pedHitCd=0,pedFrame=0;
+const PED=[],PED_N=Q.peds;let pedParts=null,pedHitCd=0,pedFrame=0;
 const PP={
   skin:['#d9a982','#c8956c','#e2b590','#b98260','#d4a07a','#c28a63'],
   shirt:['#f2f0ea','#dfe7f2','#2f6fc0','#1d2226','#8c1f28','#3d6b4f','#d9c8a5','#7a7f85','#c75b39','#4a5a7a','#e8e2d0','#b9c9d8'],
