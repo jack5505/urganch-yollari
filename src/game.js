@@ -33,10 +33,42 @@ const CARS=[
   look:{head:[-0.21,0.03,1,6,0.12],amber:[-0.06,0.0,0,0],grille:[['n',-0.15,-0.06,8,99,'trim'],['b',0.05,0.2,8,99,'trim']],tail:[[-0.3,-0.06,0,3,'tail'],[-0.2,-0.12,4,4,'amber']],gtail:0.28,cap:true,emblem:false,bowls:[[0.9,-0.09,0.07]]}},
  {id:'uchqun',name:'Uchqun',kind:'Хэтчбек',price:350000,vmax:155,acc:4.6,grip:9,len:3.64,wid:1.6,hgt:1.52,mult:1.05,
   f:{yb:0.2,r:0.3,ar:0.35,xf:1.17,xr:-1.2,nose:0.72,hood:0.82,belt:0.96,xa:0.76,xrf:-0.04,roof:1.52,xrr:-1.42,xc:-1.64,xb:-0.22,rear:0.9,cr:0.36},
-  look:{head:[-0.2,0.04,0,7,0.15],amber:[-0.2,-0.14,0,1],grille:[['n',-0.13,-0.05,9,99,'chrome'],['b',0.06,0.26,6,99,'trim']],tail:[[-0.3,-0.04,0,3,'tail']],gtail:0.36,emblem:false,bowls:[[0.78,-0.08,0.045],[0.98,-0.06,0.045]]}},
+  look:{head:[9,9,99,99,2],grille:[],tail:[],emblem:false,plateF:0.4,decals:[
+    // big swept-back headlights climbing onto the wings
+    ...lampSet('f',[-0.55,-0.45,-1],[[0.29,0.6],[0.3,0.67],[0.46,0.76],[0.66,0.87],[0.82,0.97],[0.9,0.92],[0.86,0.74],[0.58,0.6]],'lens','trim',
+      [{p:circ(0.44,0.66,0.045),m:'chrome'},{p:circ(0.6,0.71,0.05),m:'chrome'},{p:[[0.7,0.72],[0.84,0.8],[0.86,0.76],[0.74,0.69]],m:'amber'}]),
+    // two-tier grille: chrome-rimmed upper slot, big honeycomb lower grille, round fog lamps
+    {ref:'f',sym:false,p:[[-0.27,0.7],[0.27,0.7],[0.23,0.6],[-0.23,0.6]],m:'chrome',off:0.005},
+    {ref:'f',sym:false,p:[[-0.25,0.685],[0.25,0.685],[0.215,0.615],[-0.215,0.615]],m:'grille',off:0.008},
+    {ref:'f',sym:false,p:[[-0.44,0.55],[0.44,0.55],[0.36,0.27],[-0.36,0.27]],m:'grille',off:0.006,uvS:7},
+    {ref:'f',p:circ(0.6,0.38,0.065),m:'trim',off:0.005},{ref:'f',p:circ(0.6,0.38,0.045),m:'lens',off:0.008},
+    // tall tail lamps running up the D-pillars
+    ...lampSet('r',[-0.45,0,1],[[0.64,0.82],[0.63,1.05],[0.68,1.26],[0.79,1.25],[0.84,1.02],[0.8,0.82]],'tail','trim',
+      [{p:rectP(0.67,0.88,0.77,0.95),m:'rev',sm:1}]),
+    {ref:'r',p:rectP(0.55,0.4,0.68,0.44),m:'tail',off:0.006,sm:0},
+    // rear door handle tucked into the C-pillar
+    {ref:'s',p:[[-0.42,1.0],[-0.26,1.0],[-0.3,1.1]],m:'trim',off:0.006,sm:0},
+  ]}},
  {id:'lazur',name:'Lazur',kind:'Седан',price:700000,vmax:175,acc:5.3,grip:9.5,len:4.48,wid:1.74,hgt:1.51,mult:1.2,
   f:{yb:0.2,r:0.31,ar:0.36,xf:1.42,xr:-1.2,nose:0.74,hood:0.82,belt:0.99,xa:0.95,xrf:0.14,roof:1.51,xrr:-0.94,xc:-1.54,xb:-0.38,rear:1.01},
-  look:{head:[-0.2,-0.01,1,7,0.3],amber:[-0.2,-0.13,0,0],grille:[['n',-0.15,-0.05,8,99,'chrome'],['n',-0.13,-0.07,9,99,'trim'],['b',0.07,0.27,7,99,'trim']],tail:[[-0.3,-0.05,0,5,'tail'],[-0.18,-0.1,3,4,'rev']],bar:'rear',cap:true,bowls:[[0.78,-0.1,0.055],[0.97,-0.1,0.055]]}},
+  look:{head:[9,9,99,99,2],grille:[],tail:[],cap:true,emblem:false,plateF:0.4,plateR:0.8,decals:[
+    // large headlights sweeping back along the wing
+    ...lampSet('f',[-0.6,-0.15,-1],[[0.37,0.62],[0.37,0.72],[0.6,0.78],[0.8,0.81],[1.0,0.81],[1.0,0.72],[0.8,0.64],[0.56,0.6]],'lens','chrome',
+      [{p:circ(0.53,0.69,0.05),m:'chrome'},{p:circ(0.71,0.72,0.055),m:'chrome'},{p:[[0.82,0.66],[0.94,0.69],[0.94,0.74],[0.83,0.71]],m:'amber'}]),
+    // dual-port grille: chrome-framed upper grille, body-colour bar, big lower grille, fog lamps
+    {ref:'f',sym:false,p:[[-0.35,0.73],[0.35,0.73],[0.31,0.6],[-0.31,0.6]],m:'chrome',off:0.005},
+    {ref:'f',sym:false,p:[[-0.33,0.715],[0.33,0.715],[0.295,0.615],[-0.295,0.615]],m:'grille',off:0.008},
+    {ref:'f',sym:false,p:[[-0.06,0.69],[0.06,0.69],[0.06,0.64],[-0.06,0.64]],m:'chrome',off:0.011,sm:1},
+    {ref:'f',sym:false,p:[[-0.45,0.53],[0.45,0.53],[0.38,0.28],[-0.38,0.28]],m:'grille',off:0.006,uvS:7},
+    {ref:'f',p:circ(0.64,0.38,0.07),m:'trim',off:0.005},{ref:'f',p:circ(0.64,0.38,0.048),m:'lens',off:0.008},
+    // big tail lamps wrapping round the corners
+    ...lampSet('r',[-0.65,0,1],[[0.45,0.78],[0.45,0.97],[0.75,0.995],[0.98,0.97],[1.04,0.9],[0.9,0.82],[0.68,0.785]],'tail','trim',
+      [{p:rectP(0.5,0.83,0.6,0.93),m:'rev',sm:1},{p:[[0.82,0.86],[0.98,0.9],[0.97,0.94],[0.82,0.92]],m:'amber',sm:1}]),
+    // chrome strip across the boot lid above the plate, dark plate recess
+    {ref:'r',sym:false,p:rectP(-0.42,0.88,0.42,0.915),m:'chrome',off:0.007,sm:0},
+    {ref:'r',sym:false,p:rectP(-0.3,0.73,0.3,0.87),m:'trim',off:0.004,sm:0},
+    {ref:'r',p:rectP(0.62,0.42,0.76,0.46),m:'tail',off:0.006,sm:0},
+  ]}},
  {id:'sardor',name:'Sardor',kind:'Бизнес-седан',price:1600000,vmax:210,acc:7.0,grip:11,len:4.92,wid:1.86,hgt:1.47,mult:1.4,
   f:{yb:0.18,r:0.34,ar:0.39,xf:1.55,xr:-1.28,nose:0.68,hood:0.76,belt:0.96,xa:1.04,xrf:0.06,roof:1.47,xrr:-0.98,xc:-1.92,xb:-0.34,rear:0.99},
   look:{head:[-0.11,-0.02,0,7,0.25],amber:[-0.12,-0.1,0,1],grille:[['n',-0.12,-0.04,8,99,'trim'],['b',0.06,0.32,5,99,'trim']],tail:[[-0.2,-0.07,0,6,'tail']],bar:'both',bowls:[[0.74,-0.065,0.03],[0.86,-0.065,0.03],[0.98,-0.065,0.03]]}},
@@ -472,6 +504,7 @@ const CM={
   rim:stdM({color:0x8f969c,metalness:0.9,roughness:0.32},true),
   well:new THREE.MeshBasicMaterial({color:0x0b0b0b}),
 };
+/*@include cardecals.js*/
 const paintCache=new Map();
 function paintM(color,unique){
   if(!unique&&paintCache.has(color))return paintCache.get(color);
@@ -534,7 +567,7 @@ function crossings(off,y){let lo=1e9,hi=-1e9;
   return lo<hi?[lo,hi]:null}
 function carGeometry(sp){
   if(carGeoCache.has(sp.id))return carGeoCache.get(sp.id);
-  const B={paint:[],glass:[],trim:[],chrome:[],head:[],tail:[],well:[],plate:[],cabin:[],dash:[],rev:[],amber:[],seam:[]};
+  const B={paint:[],glass:[],trim:[],chrome:[],head:[],tail:[],well:[],plate:[],cabin:[],dash:[],rev:[],amber:[],seam:[],grille:[],lens:[]};
   const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpE=new THREE.Euler(),one=new THREE.Vector3(1,1,1),tv=new THREE.Vector3();
   const add=(k,geo,x,y,z,rx,ry,rz)=>{const g=nonIdx(geo.clone());tmpE.set(rx||0,ry||0,rz||0);tmpQ.setFromEuler(tmpE);tv.set(x||0,y||0,z||0);tmpM.compose(tv,tmpQ,one);g.applyMatrix4(tmpM);B[k].push(g)};
   const f=sp.f,L=sp.len,W=sp.wid,hz=L/2,rc=0.11,cR=f.cr||Math.min(0.34,W*0.19);
@@ -647,7 +680,7 @@ function carGeometry(sp){
   const fw=W/2-cR-rc; // flat half-width of front/rear faces
   for(const sg of[-1,1]){
     add('head',box(0.1,0.035,0.03),sg*(fw*0.85),f.yb+0.14,hz-0.012);
-    if(!sp.strip)add('chrome',box(0.09,0.05,0.03),sg*(fw*0.75),f.rear-0.33,-hz-0.004);
+    if(!sp.strip&&!(sp.look&&sp.look.decals))add('chrome',box(0.09,0.05,0.03),sg*(fw*0.75),f.rear-0.33,-hz-0.004);
     // mirrors
     const mz=f.xa-0.14,mx=hwG(mz,f.belt+0.05);
     add('trim',box(0.14,0.05,0.07),sg*(mx+0.05),f.belt+0.05,mz);
@@ -680,7 +713,7 @@ function carGeometry(sp){
   {const ant=new THREE.CylinderGeometry(0.005,0.009,0.34,6);add('trim',ant,-W*0.25,f.roof+0.12,f.xrr+0.22,-0.45);}
   add('tail',box(0.3,0.035,0.035),0,f.roof-0.07,f.xrr-0.01);
   for(const s2 of[-1,1]){
-    if(sp.look&&sp.look.bowls){for(const [bx,by,br] of sp.look.bowls){const pj=new THREE.SphereGeometry(br,14,10,0,Math.PI*2,0,Math.PI/2);pj.rotateX(Math.PI/2);pj.scale(1,1,0.5);add('chrome',pj,s2*fw*bx,f.nose+by,hz-0.06);const ring=new THREE.TorusGeometry(br*1.05,0.006,6,18);add('trim',ring,s2*fw*bx,f.nose+by,hz-0.055)}}
+    if(sp.look){for(const [bx,by,br] of sp.look.bowls||[]){const pj=new THREE.SphereGeometry(br,14,10,0,Math.PI*2,0,Math.PI/2);pj.rotateX(Math.PI/2);pj.scale(1,1,0.5);add('chrome',pj,s2*fw*bx,f.nose+by,hz-0.06);const ring=new THREE.TorusGeometry(br*1.05,0.006,6,18);add('trim',ring,s2*fw*bx,f.nose+by,hz-0.055)}}
     else{const pj=new THREE.SphereGeometry(0.045,12,8);pj.scale(1,1,0.6);add('chrome',pj,s2*(fw-0.04),f.nose-0.095,hz-0.05);}
     const fg=new THREE.CylinderGeometry(0.04,0.04,0.03,14);fg.rotateX(Math.PI/2);add('rev',fg,s2*fw*0.82,f.yb+0.085,hz-0.012);
   }
@@ -693,8 +726,10 @@ function carGeometry(sp){
   add('trim',box(fw*2,0.05,0.04),0,f.yb+0.06,-hz+0.03);
   const ex=new THREE.CylinderGeometry(0.035,0.035,0.16,10);ex.rotateX(Math.PI/2);add('chrome',ex,fw*0.6,f.yb+0.05,-hz-0.02);
   for(const [zc] of ARCH){const len=2*(hwBody(zc,f.r)-0.24),c=new THREE.CylinderGeometry(f.ar-0.005,f.ar-0.005,Math.max(0.2,len),20);c.rotateZ(Math.PI/2);add('well',c,0,f.r,zc)}
-  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,f.yb+0.17,hz+0.012);
-  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,(f.yb+f.rear)/2+0.04,-hz-0.04,0,Math.PI,0);
+  const LKp=sp.look||{};
+  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,LKp.plateF||f.yb+0.17,hz+0.012);
+  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,LKp.plateR||(f.yb+f.rear)/2+0.04,-hz-(LKp.plateR?0.012:0.04),0,Math.PI,0);
+  if(LKp.decals)buildDecals(sp,B,hz,W);
   const parts={};for(const k in B)if(B[k].length)parts[k]=mergeGeos(B[k]);
   // wheel: tyre with rounded sidewall, 5-spoke alloy, brake disc
   const r=f.r,w=0.22,tp=[[r*0.7,-w/2],[r*0.86,-w/2],[r*0.97,-w*0.42],[r,-w*0.25],[r,w*0.25],[r*0.97,w*0.42],[r*0.86,w/2],[r*0.7,w/2]].map(p=>new THREE.Vector2(p[0],p[1]));
@@ -722,7 +757,7 @@ function buildCar(sp,color,opts){
   const G=carGeometry(sp),g=new THREE.Group(),f=sp.f;
   const paint=paintM(color,opts.unique);
   const plateM=new THREE.MeshStandardMaterial({map:plateTex(),roughness:0.5,metalness:0.1});
-  const mats={paint,glass:CM.glass,trim:CM.trim,chrome:CM.chrome,head:CM.head,tail:opts.unique?CM.tail.clone():CM.tail,well:CM.well,plate:plateM,cabin:CM.cabin,dash:CM.dash,rev:CM.rev,amber:CM.amber,seam:CM.seam};
+  const mats={paint,glass:CM.glass,trim:CM.trim,chrome:CM.chrome,head:CM.head,tail:opts.unique?CM.tail.clone():CM.tail,well:CM.well,plate:plateM,cabin:CM.cabin,dash:CM.dash,rev:CM.rev,amber:CM.amber,seam:CM.seam,grille:CM.grille,lens:CM.lens};
   for(const k in G.parts){const m=new THREE.Mesh(G.parts[k],mats[k]);if(opts.shadow&&(k==='paint'||k==='glass'))m.castShadow=true;g.add(m);if(k==='tail')g.userData.tail=m}
   const blob=new THREE.Mesh(new THREE.PlaneGeometry(sp.wid+0.9,sp.len+0.9),blobM);blob.rotation.x=-Math.PI/2;blob.position.y=0.11;blob.renderOrder=1;g.add(blob);
   if(opts.sign){
@@ -1288,7 +1323,7 @@ function setNight(v){
   else{hemi.color.set(0xd6ebff);hemi.groundColor.set(0xb39a6c);hemi.intensity=0.6;sun.color.set(0xfff0d4);sun.intensity=1.5;
     scene.fog.color.set(0xe8dcc2);paintSky(0x4b93d6,0xeadfc6);bldMat.emissive.set(0x000000);headlight.intensity=0;if(lampHeadM)lampHeadM.color.set(0xd9dde0);if(lampPool)lampPool.visible=false;}
   for(const c of[hemi.color,hemi.groundColor,sun.color,scene.fog.color])c.convertSRGBToLinear();
-  CM.head.emissiveIntensity=v?2.2:0.04;CM.tail.emissiveIntensity=v?0.9:0.25;
+  CM.head.emissiveIntensity=v?2.2:0.04;CM.lens.emissiveIntensity=v?2.2:0.04;CM.tail.emissiveIntensity=v?0.9:0.25;
   for(const m of envMats){m.envMap=v?envNight:envDay;if(m.isMeshPhysicalMaterial)m.envMapIntensity=v?0.5:(m.userData.envI||1);m.needsUpdate=true}
 }
 

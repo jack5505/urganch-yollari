@@ -525,10 +525,42 @@ const CARS=[
   look:{head:[-0.21,0.03,1,6,0.12],amber:[-0.06,0.0,0,0],grille:[['n',-0.15,-0.06,8,99,'trim'],['b',0.05,0.2,8,99,'trim']],tail:[[-0.3,-0.06,0,3,'tail'],[-0.2,-0.12,4,4,'amber']],gtail:0.28,cap:true,emblem:false,bowls:[[0.9,-0.09,0.07]]}},
  {id:'uchqun',name:'Uchqun',kind:'Хэтчбек',price:350000,vmax:155,acc:4.6,grip:9,len:3.64,wid:1.6,hgt:1.52,mult:1.05,
   f:{yb:0.2,r:0.3,ar:0.35,xf:1.17,xr:-1.2,nose:0.72,hood:0.82,belt:0.96,xa:0.76,xrf:-0.04,roof:1.52,xrr:-1.42,xc:-1.64,xb:-0.22,rear:0.9,cr:0.36},
-  look:{head:[-0.2,0.04,0,7,0.15],amber:[-0.2,-0.14,0,1],grille:[['n',-0.13,-0.05,9,99,'chrome'],['b',0.06,0.26,6,99,'trim']],tail:[[-0.3,-0.04,0,3,'tail']],gtail:0.36,emblem:false,bowls:[[0.78,-0.08,0.045],[0.98,-0.06,0.045]]}},
+  look:{head:[9,9,99,99,2],grille:[],tail:[],emblem:false,plateF:0.4,decals:[
+    // big swept-back headlights climbing onto the wings
+    ...lampSet('f',[-0.55,-0.45,-1],[[0.29,0.6],[0.3,0.67],[0.46,0.76],[0.66,0.87],[0.82,0.97],[0.9,0.92],[0.86,0.74],[0.58,0.6]],'lens','trim',
+      [{p:circ(0.44,0.66,0.045),m:'chrome'},{p:circ(0.6,0.71,0.05),m:'chrome'},{p:[[0.7,0.72],[0.84,0.8],[0.86,0.76],[0.74,0.69]],m:'amber'}]),
+    // two-tier grille: chrome-rimmed upper slot, big honeycomb lower grille, round fog lamps
+    {ref:'f',sym:false,p:[[-0.27,0.7],[0.27,0.7],[0.23,0.6],[-0.23,0.6]],m:'chrome',off:0.005},
+    {ref:'f',sym:false,p:[[-0.25,0.685],[0.25,0.685],[0.215,0.615],[-0.215,0.615]],m:'grille',off:0.008},
+    {ref:'f',sym:false,p:[[-0.44,0.55],[0.44,0.55],[0.36,0.27],[-0.36,0.27]],m:'grille',off:0.006,uvS:7},
+    {ref:'f',p:circ(0.6,0.38,0.065),m:'trim',off:0.005},{ref:'f',p:circ(0.6,0.38,0.045),m:'lens',off:0.008},
+    // tall tail lamps running up the D-pillars
+    ...lampSet('r',[-0.45,0,1],[[0.64,0.82],[0.63,1.05],[0.68,1.26],[0.79,1.25],[0.84,1.02],[0.8,0.82]],'tail','trim',
+      [{p:rectP(0.67,0.88,0.77,0.95),m:'rev',sm:1}]),
+    {ref:'r',p:rectP(0.55,0.4,0.68,0.44),m:'tail',off:0.006,sm:0},
+    // rear door handle tucked into the C-pillar
+    {ref:'s',p:[[-0.42,1.0],[-0.26,1.0],[-0.3,1.1]],m:'trim',off:0.006,sm:0},
+  ]}},
  {id:'lazur',name:'Lazur',kind:'Седан',price:700000,vmax:175,acc:5.3,grip:9.5,len:4.48,wid:1.74,hgt:1.51,mult:1.2,
   f:{yb:0.2,r:0.31,ar:0.36,xf:1.42,xr:-1.2,nose:0.74,hood:0.82,belt:0.99,xa:0.95,xrf:0.14,roof:1.51,xrr:-0.94,xc:-1.54,xb:-0.38,rear:1.01},
-  look:{head:[-0.2,-0.01,1,7,0.3],amber:[-0.2,-0.13,0,0],grille:[['n',-0.15,-0.05,8,99,'chrome'],['n',-0.13,-0.07,9,99,'trim'],['b',0.07,0.27,7,99,'trim']],tail:[[-0.3,-0.05,0,5,'tail'],[-0.18,-0.1,3,4,'rev']],bar:'rear',cap:true,bowls:[[0.78,-0.1,0.055],[0.97,-0.1,0.055]]}},
+  look:{head:[9,9,99,99,2],grille:[],tail:[],cap:true,emblem:false,plateF:0.4,plateR:0.8,decals:[
+    // large headlights sweeping back along the wing
+    ...lampSet('f',[-0.6,-0.15,-1],[[0.37,0.62],[0.37,0.72],[0.6,0.78],[0.8,0.81],[1.0,0.81],[1.0,0.72],[0.8,0.64],[0.56,0.6]],'lens','chrome',
+      [{p:circ(0.53,0.69,0.05),m:'chrome'},{p:circ(0.71,0.72,0.055),m:'chrome'},{p:[[0.82,0.66],[0.94,0.69],[0.94,0.74],[0.83,0.71]],m:'amber'}]),
+    // dual-port grille: chrome-framed upper grille, body-colour bar, big lower grille, fog lamps
+    {ref:'f',sym:false,p:[[-0.35,0.73],[0.35,0.73],[0.31,0.6],[-0.31,0.6]],m:'chrome',off:0.005},
+    {ref:'f',sym:false,p:[[-0.33,0.715],[0.33,0.715],[0.295,0.615],[-0.295,0.615]],m:'grille',off:0.008},
+    {ref:'f',sym:false,p:[[-0.06,0.69],[0.06,0.69],[0.06,0.64],[-0.06,0.64]],m:'chrome',off:0.011,sm:1},
+    {ref:'f',sym:false,p:[[-0.45,0.53],[0.45,0.53],[0.38,0.28],[-0.38,0.28]],m:'grille',off:0.006,uvS:7},
+    {ref:'f',p:circ(0.64,0.38,0.07),m:'trim',off:0.005},{ref:'f',p:circ(0.64,0.38,0.048),m:'lens',off:0.008},
+    // big tail lamps wrapping round the corners
+    ...lampSet('r',[-0.65,0,1],[[0.45,0.78],[0.45,0.97],[0.75,0.995],[0.98,0.97],[1.04,0.9],[0.9,0.82],[0.68,0.785]],'tail','trim',
+      [{p:rectP(0.5,0.83,0.6,0.93),m:'rev',sm:1},{p:[[0.82,0.86],[0.98,0.9],[0.97,0.94],[0.82,0.92]],m:'amber',sm:1}]),
+    // chrome strip across the boot lid above the plate, dark plate recess
+    {ref:'r',sym:false,p:rectP(-0.42,0.88,0.42,0.915),m:'chrome',off:0.007,sm:0},
+    {ref:'r',sym:false,p:rectP(-0.3,0.73,0.3,0.87),m:'trim',off:0.004,sm:0},
+    {ref:'r',p:rectP(0.62,0.42,0.76,0.46),m:'tail',off:0.006,sm:0},
+  ]}},
  {id:'sardor',name:'Sardor',kind:'Бизнес-седан',price:1600000,vmax:210,acc:7.0,grip:11,len:4.92,wid:1.86,hgt:1.47,mult:1.4,
   f:{yb:0.18,r:0.34,ar:0.39,xf:1.55,xr:-1.28,nose:0.68,hood:0.76,belt:0.96,xa:1.04,xrf:0.06,roof:1.47,xrr:-0.98,xc:-1.92,xb:-0.34,rear:0.99},
   look:{head:[-0.11,-0.02,0,7,0.25],amber:[-0.12,-0.1,0,1],grille:[['n',-0.12,-0.04,8,99,'trim'],['b',0.06,0.32,5,99,'trim']],tail:[[-0.2,-0.07,0,6,'tail']],bar:'both',bowls:[[0.74,-0.065,0.03],[0.86,-0.065,0.03],[0.98,-0.065,0.03]]}},
@@ -1293,6 +1325,78 @@ const CM={
   rim:stdM({color:0x8f969c,metalness:0.9,roughness:0.32},true),
   well:new THREE.MeshBasicMaterial({color:0x0b0b0b}),
 };
+// ---- shaped lamps / grilles projected onto the car body ----
+// A decal is an outline drawn in a reference plane (front view, rear view or side view, metres).
+// Each outline vertex (plus rings towards the centroid) is shot as a ray along `dir` onto the
+// painted body; hits become a thin shell lifted off the paint. That lets headlights sweep around
+// corners and up onto the wings the way real ones do, which plain bands on the body can't.
+const honeyTex=canvasTex(64,64,x=>{x.fillStyle='#0b0c0d';x.fillRect(0,0,64,64);x.strokeStyle='#3a3d40';x.lineWidth=3;
+  const h=(cx,cy)=>{x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;x.lineTo(cx+Math.cos(a)*9,cy+Math.sin(a)*9)}x.closePath();x.stroke()};
+  for(let j=-1;j<5;j++)for(let i=-1;i<5;i++)h(i*16+(j%2?8:0),j*14)});
+honeyTex.wrapS=honeyTex.wrapT=THREE.RepeatWrapping;
+CM.grille=stdM({color:0xffffff,map:honeyTex,metalness:0.4,roughness:0.55});
+CM.lens=stdM({color:0x0e1216,metalness:0.95,roughness:0.04,emissive:0xfff2d2,emissiveIntensity:0.04},true); // headlight glass (shares night glow via CM.head)
+function chaikin(p,n){for(let k=0;k<n;k++){const q=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75])}p=q}return p}
+function circ(cx,cy,rx,ry,n){const p=[];n=n||20;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;p.push([cx+Math.cos(a)*rx,cy+Math.sin(a)*(ry||rx)])}return p}
+function rectP(x0,y0,x1,y1){return[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]}
+// shrink an outline towards its centroid (for a lens inside a chrome surround)
+function insetP(p,d){let cx=0,cy=0;for(const q of p){cx+=q[0];cy+=q[1]}cx/=p.length;cy/=p.length;
+  return p.map(q=>{const dx=q[0]-cx,dy=q[1]-cy,l=Math.hypot(dx,dy)||1;return[q[0]-dx/l*d,q[1]-dy/l*d]})}
+
+function buildDecals(sp,B,hz,W){
+  // triangle soup of the painted body
+  let n=0;for(const g of B.paint)n+=g.attributes.position.count;
+  const TP=new Float32Array(n*3),TN=new Float32Array(n*3);let o=0;
+  for(const g of B.paint){TP.set(g.attributes.position.array,o*3);TN.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count}
+  const nt=n/3;
+  const hw=W/2;
+  for(const dc of sp.look.decals){
+    const sides=dc.sym===false?[1]:[1,-1];
+    for(const sg of sides){
+      let d=dc.dir||(dc.ref==='r'?[0,0,1]:dc.ref==='s'?[-1,0,0]:[0,0,-1]);d=[d[0]*sg,d[1],d[2]];const dl=Math.hypot(...d);d=d.map(v=>v/dl);
+      // outline -> 3D point on the reference plane
+      const P0=(u,v)=>dc.ref==='s'?[sg*hw,v,u]:[sg*u,v,dc.ref==='r'?-hz:hz];
+      let pts=chaikin(dc.p,dc.sm==null?2:dc.sm);
+      // basis perpendicular to d for 2D prefiltering
+      const up=Math.abs(d[1])>0.9?[1,0,0]:[0,1,0];let e1=[up[1]*d[2]-up[2]*d[1],up[2]*d[0]-up[0]*d[2],up[0]*d[1]-up[1]*d[0]];const l1=Math.hypot(...e1);e1=e1.map(v=>v/l1);
+      const e2=[d[1]*e1[2]-d[2]*e1[1],d[2]*e1[0]-d[0]*e1[2],d[0]*e1[1]-d[1]*e1[0]];
+      const pr=(x,y,z)=>[x*e1[0]+y*e1[1]+z*e1[2],x*e2[0]+y*e2[1]+z*e2[2]];
+      const R=dc.rings||5,cx=pts.reduce((a,q)=>a+q[0],0)/pts.length,cy=pts.reduce((a,q)=>a+q[1],0)/pts.length;
+      const grid=[];for(let r=0;r<=R;r++){const t=r/R;grid.push(pts.map(q=>[cx+(q[0]-cx)*t,cy+(q[1]-cy)*t]))}
+      // candidate triangles: 2D bbox overlap with the decal footprint
+      let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;for(const q of pts){const a=pr(...P0(q[0],q[1]));bx0=Math.min(bx0,a[0]);bx1=Math.max(bx1,a[0]);by0=Math.min(by0,a[1]);by1=Math.max(by1,a[1])}
+      const cand=[];
+      for(let t=0;t<nt;t++){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let k=0;k<3;k++){const i=(t*3+k)*3,a=pr(TP[i],TP[i+1],TP[i+2]);if(a[0]<x0)x0=a[0];if(a[0]>x1)x1=a[0];if(a[1]<y0)y0=a[1];if(a[1]>y1)y1=a[1]}
+        if(x1>=bx0-0.01&&x0<=bx1+0.01&&y1>=by0-0.01&&y0<=by1+0.01)cand.push(t)}
+      const hit=(u,v)=>{const p=P0(u,v),O=[p[0]-d[0]*3,p[1]-d[1]*3,p[2]-d[2]*3];let best=1e9,bt=-1,bu=0,bv=0;
+        for(const t of cand){const i=t*9,ax=TP[i],ay=TP[i+1],az=TP[i+2];const E1=[TP[i+3]-ax,TP[i+4]-ay,TP[i+5]-az],E2=[TP[i+6]-ax,TP[i+7]-ay,TP[i+8]-az];
+          const pv=[d[1]*E2[2]-d[2]*E2[1],d[2]*E2[0]-d[0]*E2[2],d[0]*E2[1]-d[1]*E2[0]],det=E1[0]*pv[0]+E1[1]*pv[1]+E1[2]*pv[2];if(Math.abs(det)<1e-9)continue;
+          const inv=1/det,tv=[O[0]-ax,O[1]-ay,O[2]-az],uu=(tv[0]*pv[0]+tv[1]*pv[1]+tv[2]*pv[2])*inv;if(uu<0||uu>1)continue;
+          const qv=[tv[1]*E1[2]-tv[2]*E1[1],tv[2]*E1[0]-tv[0]*E1[2],tv[0]*E1[1]-tv[1]*E1[0]],vv=(d[0]*qv[0]+d[1]*qv[1]+d[2]*qv[2])*inv;if(vv<0||uu+vv>1)continue;
+          const tt=(E2[0]*qv[0]+E2[1]*qv[1]+E2[2]*qv[2])*inv;if(tt>0&&tt<best){best=tt;bt=t;bu=uu;bv=vv}}
+        if(bt<0)return null;const i=bt*9,w=1-bu-bv;let nx=TN[i]*w+TN[i+3]*bu+TN[i+6]*bv,ny=TN[i+1]*w+TN[i+4]*bu+TN[i+7]*bv,nz=TN[i+2]*w+TN[i+5]*bu+TN[i+8]*bv;
+        const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;if(nx*d[0]+ny*d[1]+nz*d[2]>0){nx=-nx;ny=-ny;nz=-nz}
+        const off=dc.off||0.006;return[O[0]+d[0]*best+nx*off,O[1]+d[1]*best+ny*off,O[2]+d[2]*best+nz*off,nx,ny,nz]};
+      const V=grid.map(row=>row.map(q=>hit(q[0],q[1])));
+      const pos=[],nor=[],uv=[],S=dc.uvS||6;
+      const push=(r,i)=>{const h=V[r][i],q=grid[r][i];pos.push(h[0],h[1],h[2]);nor.push(h[3],h[4],h[5]);uv.push(q[0]*S*sg,q[1]*S)};
+      const tri=(a,b,c)=>{const A=V[a[0]][a[1]],Bv=V[b[0]][b[1]],C=V[c[0]][c[1]];if(!A||!Bv||!C)return;
+        const ux=Bv[0]-A[0],uy=Bv[1]-A[1],uz=Bv[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];const fx=uy*vz-uz*vy,fy=uz*vx-ux*vz,fz=ux*vy-uy*vx;
+        if(fx*A[3]+fy*A[4]+fz*A[5]<0){push(...a);push(...c);push(...b)}else{push(...a);push(...b);push(...c)}};
+      const N=pts.length;
+      for(let r=0;r<R;r++)for(let i=0;i<N;i++){const j=(i+1)%N;tri([r,i],[r+1,i],[r+1,j]);tri([r,i],[r+1,j],[r,j])}
+      if(!pos.length)continue;
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      (B[dc.m]=B[dc.m]||[]).push(g);
+    }
+  }
+}
+// helper: a lamp = chrome/black surround + lens + optional inner pieces, all sharing one outline
+function lampSet(ref,dir,outline,lensMat,surround,extra){
+  const L=[{ref,dir,p:outline,m:surround||'trim',off:0.005,sm:1},{ref,dir,p:insetP(outline,0.014),m:lensMat,off:0.008,sm:1}];
+  for(const e of extra||[])L.push(Object.assign({ref,dir,off:0.011},e));return L;
+}
+
 const paintCache=new Map();
 function paintM(color,unique){
   if(!unique&&paintCache.has(color))return paintCache.get(color);
@@ -1355,7 +1459,7 @@ function crossings(off,y){let lo=1e9,hi=-1e9;
   return lo<hi?[lo,hi]:null}
 function carGeometry(sp){
   if(carGeoCache.has(sp.id))return carGeoCache.get(sp.id);
-  const B={paint:[],glass:[],trim:[],chrome:[],head:[],tail:[],well:[],plate:[],cabin:[],dash:[],rev:[],amber:[],seam:[]};
+  const B={paint:[],glass:[],trim:[],chrome:[],head:[],tail:[],well:[],plate:[],cabin:[],dash:[],rev:[],amber:[],seam:[],grille:[],lens:[]};
   const tmpM=new THREE.Matrix4(),tmpQ=new THREE.Quaternion(),tmpE=new THREE.Euler(),one=new THREE.Vector3(1,1,1),tv=new THREE.Vector3();
   const add=(k,geo,x,y,z,rx,ry,rz)=>{const g=nonIdx(geo.clone());tmpE.set(rx||0,ry||0,rz||0);tmpQ.setFromEuler(tmpE);tv.set(x||0,y||0,z||0);tmpM.compose(tv,tmpQ,one);g.applyMatrix4(tmpM);B[k].push(g)};
   const f=sp.f,L=sp.len,W=sp.wid,hz=L/2,rc=0.11,cR=f.cr||Math.min(0.34,W*0.19);
@@ -1468,7 +1572,7 @@ function carGeometry(sp){
   const fw=W/2-cR-rc; // flat half-width of front/rear faces
   for(const sg of[-1,1]){
     add('head',box(0.1,0.035,0.03),sg*(fw*0.85),f.yb+0.14,hz-0.012);
-    if(!sp.strip)add('chrome',box(0.09,0.05,0.03),sg*(fw*0.75),f.rear-0.33,-hz-0.004);
+    if(!sp.strip&&!(sp.look&&sp.look.decals))add('chrome',box(0.09,0.05,0.03),sg*(fw*0.75),f.rear-0.33,-hz-0.004);
     // mirrors
     const mz=f.xa-0.14,mx=hwG(mz,f.belt+0.05);
     add('trim',box(0.14,0.05,0.07),sg*(mx+0.05),f.belt+0.05,mz);
@@ -1501,7 +1605,7 @@ function carGeometry(sp){
   {const ant=new THREE.CylinderGeometry(0.005,0.009,0.34,6);add('trim',ant,-W*0.25,f.roof+0.12,f.xrr+0.22,-0.45);}
   add('tail',box(0.3,0.035,0.035),0,f.roof-0.07,f.xrr-0.01);
   for(const s2 of[-1,1]){
-    if(sp.look&&sp.look.bowls){for(const [bx,by,br] of sp.look.bowls){const pj=new THREE.SphereGeometry(br,14,10,0,Math.PI*2,0,Math.PI/2);pj.rotateX(Math.PI/2);pj.scale(1,1,0.5);add('chrome',pj,s2*fw*bx,f.nose+by,hz-0.06);const ring=new THREE.TorusGeometry(br*1.05,0.006,6,18);add('trim',ring,s2*fw*bx,f.nose+by,hz-0.055)}}
+    if(sp.look){for(const [bx,by,br] of sp.look.bowls||[]){const pj=new THREE.SphereGeometry(br,14,10,0,Math.PI*2,0,Math.PI/2);pj.rotateX(Math.PI/2);pj.scale(1,1,0.5);add('chrome',pj,s2*fw*bx,f.nose+by,hz-0.06);const ring=new THREE.TorusGeometry(br*1.05,0.006,6,18);add('trim',ring,s2*fw*bx,f.nose+by,hz-0.055)}}
     else{const pj=new THREE.SphereGeometry(0.045,12,8);pj.scale(1,1,0.6);add('chrome',pj,s2*(fw-0.04),f.nose-0.095,hz-0.05);}
     const fg=new THREE.CylinderGeometry(0.04,0.04,0.03,14);fg.rotateX(Math.PI/2);add('rev',fg,s2*fw*0.82,f.yb+0.085,hz-0.012);
   }
@@ -1514,8 +1618,10 @@ function carGeometry(sp){
   add('trim',box(fw*2,0.05,0.04),0,f.yb+0.06,-hz+0.03);
   const ex=new THREE.CylinderGeometry(0.035,0.035,0.16,10);ex.rotateX(Math.PI/2);add('chrome',ex,fw*0.6,f.yb+0.05,-hz-0.02);
   for(const [zc] of ARCH){const len=2*(hwBody(zc,f.r)-0.24),c=new THREE.CylinderGeometry(f.ar-0.005,f.ar-0.005,Math.max(0.2,len),20);c.rotateZ(Math.PI/2);add('well',c,0,f.r,zc)}
-  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,f.yb+0.17,hz+0.012);
-  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,(f.yb+f.rear)/2+0.04,-hz-0.04,0,Math.PI,0);
+  const LKp=sp.look||{};
+  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,LKp.plateF||f.yb+0.17,hz+0.012);
+  add('plate',new THREE.PlaneGeometry(0.5,0.115),0,LKp.plateR||(f.yb+f.rear)/2+0.04,-hz-(LKp.plateR?0.012:0.04),0,Math.PI,0);
+  if(LKp.decals)buildDecals(sp,B,hz,W);
   const parts={};for(const k in B)if(B[k].length)parts[k]=mergeGeos(B[k]);
   // wheel: tyre with rounded sidewall, 5-spoke alloy, brake disc
   const r=f.r,w=0.22,tp=[[r*0.7,-w/2],[r*0.86,-w/2],[r*0.97,-w*0.42],[r,-w*0.25],[r,w*0.25],[r*0.97,w*0.42],[r*0.86,w/2],[r*0.7,w/2]].map(p=>new THREE.Vector2(p[0],p[1]));
@@ -1543,7 +1649,7 @@ function buildCar(sp,color,opts){
   const G=carGeometry(sp),g=new THREE.Group(),f=sp.f;
   const paint=paintM(color,opts.unique);
   const plateM=new THREE.MeshStandardMaterial({map:plateTex(),roughness:0.5,metalness:0.1});
-  const mats={paint,glass:CM.glass,trim:CM.trim,chrome:CM.chrome,head:CM.head,tail:opts.unique?CM.tail.clone():CM.tail,well:CM.well,plate:plateM,cabin:CM.cabin,dash:CM.dash,rev:CM.rev,amber:CM.amber,seam:CM.seam};
+  const mats={paint,glass:CM.glass,trim:CM.trim,chrome:CM.chrome,head:CM.head,tail:opts.unique?CM.tail.clone():CM.tail,well:CM.well,plate:plateM,cabin:CM.cabin,dash:CM.dash,rev:CM.rev,amber:CM.amber,seam:CM.seam,grille:CM.grille,lens:CM.lens};
   for(const k in G.parts){const m=new THREE.Mesh(G.parts[k],mats[k]);if(opts.shadow&&(k==='paint'||k==='glass'))m.castShadow=true;g.add(m);if(k==='tail')g.userData.tail=m}
   const blob=new THREE.Mesh(new THREE.PlaneGeometry(sp.wid+0.9,sp.len+0.9),blobM);blob.rotation.x=-Math.PI/2;blob.position.y=0.11;blob.renderOrder=1;g.add(blob);
   if(opts.sign){
@@ -2744,7 +2850,7 @@ function setNight(v){
   else{hemi.color.set(0xd6ebff);hemi.groundColor.set(0xb39a6c);hemi.intensity=0.6;sun.color.set(0xfff0d4);sun.intensity=1.5;
     scene.fog.color.set(0xe8dcc2);paintSky(0x4b93d6,0xeadfc6);bldMat.emissive.set(0x000000);headlight.intensity=0;if(lampHeadM)lampHeadM.color.set(0xd9dde0);if(lampPool)lampPool.visible=false;}
   for(const c of[hemi.color,hemi.groundColor,sun.color,scene.fog.color])c.convertSRGBToLinear();
-  CM.head.emissiveIntensity=v?2.2:0.04;CM.tail.emissiveIntensity=v?0.9:0.25;
+  CM.head.emissiveIntensity=v?2.2:0.04;CM.lens.emissiveIntensity=v?2.2:0.04;CM.tail.emissiveIntensity=v?0.9:0.25;
   for(const m of envMats){m.envMap=v?envNight:envDay;if(m.isMeshPhysicalMaterial)m.envMapIntensity=v?0.5:(m.userData.envI||1);m.needsUpdate=true}
 }
 
