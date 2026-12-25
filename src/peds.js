@@ -144,6 +144,20 @@ function spawnPed(p,initial){
   }
   return false;
 }
+// at a junction: turn the corner onto the crossing street's pavement (if it has one) or walk back
+function pedCorner(p,nr){
+  const r=nr.road,ri=nr.s[4];
+  if(r[0]>=7&&rnd()<0.7){
+    const f=r[5],s=nr.s;let vi=-1;for(let k=0;k<f.length-2;k+=2)if(f[k]===s[0]&&f[k+1]===s[1]){vi=k;break}
+    if(vi>=0){const L=Math.hypot(s[2]-s[0],s[3]-s[1])||1,ux=(s[2]-s[0])/L,uz=(s[3]-s[1])/L;
+      const v=-(p.x-s[0])*uz+(p.z-s[1])*ux,t=(p.x-s[0])*ux+(p.z-s[1])*uz,old=p.r;
+      Object.assign(p,{r:ri,vi,s:Math.max(0,Math.min(L,t)),side:v>0?1:-1,off:r[0]/2+(r[2]<=1?1.6:1.1)+(rnd()-0.5)*0.4,dir:rnd()<0.5?1:-1});
+      pedPos(p);
+      const qx=p.x+Math.sin(p.h)*3,qz=p.z+Math.cos(p.h)*3,q=nearestRoad(qx,qz,24);if(q&&q.s[4]===old&&q.d<q.road[0]/2+0.5){p.dir*=-1;pedPos(p)}
+      p.cool=Math.max(p.cool,6);p.badT=0;return}
+  }
+  p.dir*=-1;pedPos(p);p.badT=0;
+}
 function pedOnRoad(p){const nr=nearestRoad(p.x,p.z,24);return !!(nr&&nr.s[4]!==p.r&&nr.d<nr.road[0]/2+0.3)}
 function pedPos(p){
   const f=D.roads[p.r][5],ax=f[p.vi],az=f[p.vi+1],bx=f[p.vi+2],bz=f[p.vi+3],L=Math.hypot(bx-ax,bz-az)||1,ux=(bx-ax)/L,uz=(bz-az)/L;
@@ -234,7 +248,8 @@ function stepPeds(dt){
     if(p.mode==='walk'){
       pedPos(p);
       p.chk-=dt;if(p.chk<=0){p.chk=0.3;p.cool-=0.3;
-        if(pedOnRoad(p)){p.badT+=0.3;if(p.badT>3.5){p.dir*=-1;p.badT=0}}else p.badT=0;
+        {const ax=p.x+Math.sin(p.h)*1.3,az=p.z+Math.cos(p.h)*1.3,nr=nearestRoad(ax,az,24);if(nr&&nr.s[4]!==p.r&&nr.d<nr.road[0]/2+0.5)pedCorner(p,nr)}
+        if(pedOnRoad(p)){p.badT+=0.3;if(p.badT>1.2){p.dir*=-1;p.badT=0}}else p.badT=0;
         if(p.cool<=0){const a=zebGrid.get(GK(Math.floor(p.x/50),Math.floor(p.z/50)));if(a)for(const zi of a){const z=ZEB[zi];if(z.r===p.r&&pedStartCross(p,z,false)){if(rnd()<0.35){p.mode='walk';p.cool=12}break}}}
       }
     }
