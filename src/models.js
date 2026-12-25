@@ -12,15 +12,24 @@ const MODEL_SRC={
       'painel.1':'cabin','steering_ok.0':'cabin','bancos.4':'cabin','bump_front_ok.014':'trim',TAIL_LENS:'tail'},
     wheelRoles:{'bump_front_ok.014':'tire','escape.008':'trim'},
     plateF:0.42,plateR:0.78}, // plate heights (m) after scaling
+  uchqun:{hi:'models/spark_hi.glb',lo:'models/spark_lo.glb',flip:false,
+    credit:'«Chevrolet Spark» — Q.SARDOR, Sketchfab Standard',
+    roles:{Chevrolet_Beat_2010_carpaint:'paint',Chevrolet_Beat_2010_black:'trim',Chevrolet_Beat_2010_interior:'cabin',
+      Chevrolet_Beat_2010_redglass:'tail',Chevrolet_Beat_2010_orangeglass:'amber',Chevrolet_Beat_2010_glossymetal:'chrome',
+      Chevrolet_Beat_2010_chrome:'chrome',Chevrolet_Beat_2010_greenglass:'glass',Chevrolet_Beat_2010_darkglass:'trim',
+      Chevrolet_Beat_2010_clearglass:'clear',Chevrolet_Beat_2010_mirror:'chrome',HEAD_LENS:'lens'},
+    wheelRoles:{Chevrolet_Beat_2010_rim:'rim',Chevrolet_Beat_2010_tire:'tire',Chevrolet_Beat_2010_brakedisk:'trim'},
+    plateF:0.4,plateR:0.64},
   sardor:{hi:'models/malibu_hi.glb',lo:'models/malibu_lo.glb',flip:false,
     credit:'«2019 Chevrolet Malibu Premier» — Ddiaz Design, CC-BY-NC-SA-4.0',
-    roles:{carpaint_mat:'paint',glass:'glass',glass_norm:'glass',chrome_mat:'chrome',chrome_light:'chrome',light_SQ:'lens',
+    roles:{carpaint_mat:'paint',glass:'glass',glass_norm:'clear',chrome_mat:'chrome',chrome_light:'chrome',light_SQ:'lens',
       orange:'amber',yellow1:'amber',red_sq:'tail',red_metal:'tail',black_P:'trim',black_glass1:'trim',plastic_B:'trim',chassis1:'trim',manuf:'trim',
       cuero_Bei:'cabin',phong17:'cabin',tela:'cabin',seatb:'cabin'},
     wheelRoles:{tyre:'tire',material:'rim'},
     plateF:0.49,plateR:0.82},
 };
-const MODELS={};        // id -> {hi:prep, lo:prep}
+const MODELS={};
+CM.clear=(()=>{const m=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:0.02,clearcoat:1,transparent:true,opacity:0.12,depthWrite:false});if(envDay){m.envMap=envDay;m.envMapIntensity=1.2;m.userData.envI=1.2;envMats.push(m)}return m})();        // id -> {hi:prep, lo:prep}
 const useModels=GFX.q!=='low';
 function floatAttr(a){
   const n=a.count,k=a.itemSize,o=new Float32Array(n*k),arr=a.isInterleavedBufferAttribute?a.data.array:a.array;
